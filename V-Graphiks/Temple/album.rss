@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0"
+     xmlns:media="http://search.yahoo.com/mrss/"
+     xmlns:jalbum="http://jalbum.net/jalbumrss">
+    <channel>
+        <title>Temple</title>
+   	<link>..</link>
+        <generator>jAlbum 37.7</generator>
+   		<description></description>
+        <jalbum:absolutePath></jalbum:absolutePath>
+        <item>
+            <title>Remix</title>
+            <link>slides/Remix.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/Remix.webp" width="206" height="206"/>
+            <media:content  url="slides/Remix.webp" width="1600" height="1179"/>
+            <guid isPermaLink="false">slides/Remix.webp</guid>
+        </item>
+        <item>
+            <title>Influence</title>
+            <link>slides/Influence.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/Influence.webp" width="206" height="206"/>
+            <media:content  url="slides/Influence.webp" width="592" height="1200"/>
+            <guid isPermaLink="false">slides/Influence.webp</guid>
+        </item>
+        <item>
+            <title>Remix1</title>
+            <link>slides/Remix1.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/Remix1.webp" width="206" height="206"/>
+            <media:content  url="slides/Remix1.webp" width="1599" height="1200"/>
+            <jalbum:exif originalDate="Fri, 01 May 2009 14:31:29 +0200" cameraMake="SONY" cameraModel="DSC-P43"/>
+            <guid isPermaLink="false">slides/Remix1.webp</guid>
+        </item>
+        <item>
+            <title>Remix2</title>
+            <link>slides/Remix2.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/Remix2.webp" width="206" height="206"/>
+            <media:content  url="slides/Remix2.webp" width="1599" height="1200"/>
+            <jalbum:exif originalDate="Fri, 01 May 2009 13:57:09 +0200" cameraMake="SONY" cameraModel="DSC-P43"/>
+            <guid isPermaLink="false">slides/Remix2.webp</guid>
+        </item>
+        <item>
+            <title>temple</title>
+            <link>slides/temple.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/temple.webp" width="206" height="206"/>
+            <media:content  url="slides/temple.webp" width="1599" height="1200"/>
+            <jalbum:exif originalDate="Fri, 01 May 2009 21:14:44 +0200" cameraMake="SONY" cameraModel="DSC-P43"/>
+            <guid isPermaLink="false">slides/temple.webp</guid>
+        </item>
+    </channel>
+</rss>

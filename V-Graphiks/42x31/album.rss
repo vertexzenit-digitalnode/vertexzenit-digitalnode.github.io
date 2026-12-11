@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0"
+     xmlns:media="http://search.yahoo.com/mrss/"
+     xmlns:jalbum="http://jalbum.net/jalbumrss">
+    <channel>
+        <title>42x31</title>
+   	<link>..</link>
+        <generator>jAlbum 37.7</generator>
+   		<description></description>
+        <jalbum:absolutePath></jalbum:absolutePath>
+        <item>
+            <title>IMG_0106</title>
+            <link>slides/IMG_0106.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/IMG_0106.webp" width="206" height="206"/>
+            <media:content type="image/jpeg" url="slides/IMG_0106.webp" width="1572" height="1200"/>
+            <jalbum:exif originalDate="Sun, 27 Jan 2008 17:28:36 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/IMG_0106.webp</guid>
+        </item>
+        <item>
+            <title>42_X_000</title>
+            <link>slides/42_X_000.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/42_X_000.webp" width="206" height="206"/>
+            <media:content type="image/jpeg" url="slides/42_X_000.webp" width="1511" height="1200"/>
+            <jalbum:exif originalDate="Sun, 27 Jan 2008 17:45:32 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/42_X_000.webp</guid>
+        </item>
+        <item>
+            <title>42_X_31_</title>
+            <link>slides/42_X_31_.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/42_X_31_.webp" width="206" height="206"/>
+            <media:content type="image/jpeg" url="slides/42_X_31_.webp" width="929" height="1200"/>
+            <jalbum:exif originalDate="Sun, 27 Jan 2008 17:46:48 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/42_X_31_.webp</guid>
+        </item>
+        <item>
+            <title>IMG_0123</title>
+            <link>slides/IMG_0123.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/IMG_0123.webp" width="206" height="206"/>
+            <media:content type="image/jpeg" url="slides/IMG_0123.webp" width="1595" height="1200"/>
+            <jalbum:exif originalDate="Sun, 27 Jan 2008 17:51:02 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/IMG_0123.webp</guid>
+        </item>
+    </channel>
+</rss>

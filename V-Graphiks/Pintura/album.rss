@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0"
+     xmlns:media="http://search.yahoo.com/mrss/"
+     xmlns:jalbum="http://jalbum.net/jalbumrss">
+    <channel>
+        <title>Pintura</title>
+   	<link>..</link>
+        <generator>jAlbum 37.7</generator>
+   		<description></description>
+        <jalbum:absolutePath></jalbum:absolutePath>
+        <item>
+            <title>Ballon</title>
+            <link>slides/Ballon.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/Ballon.webp" width="206" height="206"/>
+            <media:content  url="slides/Ballon.webp" width="1020" height="1035"/>
+            <jalbum:exif originalDate="Sun, 26 Jul 2020 09:36:40 +0200" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/Ballon.webp</guid>
+        </item>
+        <item>
+            <title>Ladshaft</title>
+            <link>slides/Ladshaft.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/Ladshaft.webp" width="206" height="206"/>
+            <media:content  url="slides/Ladshaft.webp" width="1025" height="1032"/>
+            <jalbum:exif originalDate="Wed, 17 Sep 2014 10:15:43 +0200" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/Ladshaft.webp</guid>
+        </item>
+        <item>
+            <title>NET_LAND</title>
+            <link>slides/NET_LAND.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/NET_LAND.webp" width="206" height="206"/>
+            <media:content  url="slides/NET_LAND.webp" width="1196" height="1200"/>
+            <jalbum:exif originalDate="Thu, 16 Jul 2009 21:20:35 +0200" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/NET_LAND.webp</guid>
+        </item>
+        <item>
+            <title>CastilloInterior</title>
+            <link>slides/CastilloInterior.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CastilloInterior.webp" width="206" height="206"/>
+            <media:content  url="slides/CastilloInterior.webp" width="1196" height="1200"/>
+            <jalbum:exif originalDate="Mon, 18 Sep 2017 19:24:58 +0200" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CastilloInterior.webp</guid>
+        </item>
+        <item>
+            <title>Paranoia_Zen</title>
+            <link>slides/Paranoia_Zen.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/Paranoia_Zen.webp" width="206" height="206"/>
+            <media:content  url="slides/Paranoia_Zen.webp" width="1550" height="1200"/>
+            <jalbum:exif originalDate="Tue, 09 Apr 2013 23:02:38 +0200" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/Paranoia_Zen.webp</guid>
+        </item>
+        <item>
+            <title>LA_SANGRE_QUE_ESCUPIO_LA_HIGUERA</title>
+            <link>slides/LA_SANGRE_QUE_ESCUPIO_LA_HIGUERA.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/LA_SANGRE_QUE_ESCUPIO_LA_HIGUERA.webp" width="206" height="206"/>
+            <media:content  url="slides/LA_SANGRE_QUE_ESCUPIO_LA_HIGUERA.webp" width="1196" height="1200"/>
+            <jalbum:exif originalDate="Tue, 09 Apr 2013 23:03:34 +0200" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/LA_SANGRE_QUE_ESCUPIO_LA_HIGUERA.webp</guid>
+        </item>
+        <item>
+            <title>la_tua_Pelle</title>
+            <link>slides/la_tua_Pelle.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/la_tua_Pelle.webp" width="206" height="206"/>
+            <media:content  url="slides/la_tua_Pelle.webp" width="1197" height="1200"/>
+            <jalbum:exif originalDate="Thu, 27 Mar 2014 17:30:08 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/la_tua_Pelle.webp</guid>
+        </item>
+        <item>
+            <title>Where is your mind</title>
+            <link>slides/Where%20is%20your%20mind.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/Where%20is%20your%20mind.webp" width="206" height="206"/>
+            <media:content  url="slides/Where%20is%20your%20mind.webp" width="1600" height="1191"/>
+            <jalbum:exif originalDate="Thu, 27 Mar 2014 17:27:47 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/Where%20is%20your%20mind.webp</guid>
+        </item>
+        <item>
+            <title>ElCaminante</title>
+            <link>slides/ElCaminante.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/ElCaminante.webp" width="206" height="206"/>
+            <media:content  url="slides/ElCaminante.webp" width="912" height="1137"/>
+            <jalbum:exif originalDate="Thu, 01 Nov 2007 18:19:21 +0100" cameraMake="SONY" cameraModel="DSC-T1"/>
+            <guid isPermaLink="false">slides/ElCaminante.webp</guid>
+        </item>
+        <item>
+            <title>DontLaught</title>
+            <link>slides/DontLaught.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/DontLaught.webp" width="206" height="206"/>
+            <media:content  url="slides/DontLaught.webp" width="894" height="1200"/>
+            <jalbum:exif originalDate="Wed, 08 Jul 2009 22:18:07 +0200" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/DontLaught.webp</guid>
+        </item>
+        <item>
+            <title>AboutKiefer</title>
+            <link>slides/AboutKiefer.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/AboutKiefer.webp" width="206" height="206"/>
+            <media:content  url="slides/AboutKiefer.webp" width="1600" height="1102"/>
+            <jalbum:exif originalDate="Sun, 25 Jan 2009 19:09:42 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/AboutKiefer.webp</guid>
+        </item>
+    </channel>
+</rss>

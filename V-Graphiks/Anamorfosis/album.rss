@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0"
+     xmlns:media="http://search.yahoo.com/mrss/"
+     xmlns:jalbum="http://jalbum.net/jalbumrss">
+    <channel>
+        <title>Anamorfosis</title>
+   	<link>..</link>
+        <generator>jAlbum 37.7</generator>
+   		<description></description>
+        <jalbum:absolutePath></jalbum:absolutePath>
+        <item>
+            <title>6</title>
+            <link>slides/6.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/6.webp" width="206" height="206"/>
+            <media:content  url="slides/6.webp" width="1599" height="1200"/>
+            <jalbum:exif originalDate="Wed, 19 May 2010 20:25:24 +0200" cameraMake="SONY" cameraModel="DSC-P100"/>
+            <guid isPermaLink="false">slides/6.webp</guid>
+        </item>
+        <item>
+            <title>13</title>
+            <link>slides/13.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/13.webp" width="206" height="206"/>
+            <media:content  url="slides/13.webp" width="1049" height="1200"/>
+            <jalbum:exif originalDate="Fri, 21 May 2010 23:03:24 +0200" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/13.webp</guid>
+        </item>
+        <item>
+            <title>7</title>
+            <link>slides/7.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/7.webp" width="206" height="206"/>
+            <media:content  url="slides/7.webp" width="807" height="1200"/>
+            <jalbum:exif originalDate="Fri, 21 May 2010 20:51:26 +0200" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/7.webp</guid>
+        </item>
+        <item>
+            <title>3</title>
+            <link>slides/3.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/3.webp" width="206" height="206"/>
+            <media:content  url="slides/3.webp" width="1599" height="1200"/>
+            <jalbum:exif originalDate="Wed, 19 May 2010 20:28:56 +0200" cameraMake="SONY" cameraModel="DSC-P100"/>
+            <guid isPermaLink="false">slides/3.webp</guid>
+        </item>
+        <item>
+            <title>1</title>
+            <link>slides/1.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/1.webp" width="206" height="206"/>
+            <media:content  url="slides/1.webp" width="1600" height="1143"/>
+            <jalbum:exif originalDate="Wed, 19 May 2010 20:12:10 +0200" cameraMake="SONY" cameraModel="DSC-P100"/>
+            <guid isPermaLink="false">slides/1.webp</guid>
+        </item>
+        <item>
+            <title>2</title>
+            <link>slides/2.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/2.webp" width="206" height="206"/>
+            <media:content  url="slides/2.webp" width="1600" height="1143"/>
+            <jalbum:exif originalDate="Wed, 19 May 2010 20:34:53 +0200" cameraMake="SONY" cameraModel="DSC-P100"/>
+            <guid isPermaLink="false">slides/2.webp</guid>
+        </item>
+        <item>
+            <title>4</title>
+            <link>slides/4.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/4.webp" width="206" height="206"/>
+            <media:content  url="slides/4.webp" width="1599" height="1200"/>
+            <jalbum:exif originalDate="Wed, 19 May 2010 20:19:44 +0200" cameraMake="SONY" cameraModel="DSC-P100"/>
+            <guid isPermaLink="false">slides/4.webp</guid>
+        </item>
+    </channel>
+</rss>

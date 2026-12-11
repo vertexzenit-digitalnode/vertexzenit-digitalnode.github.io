@@ -1,0 +1,15 @@
+﻿# Registros y configuracion de servidor
+logs/
+*.log
+.htaccess
+.env
+*.ini
+# Copias comprimidas que solo usaba IONOS
+*.gz
+# Datos internos de jAlbum
+.jalbum/
+lifeboat.zip
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

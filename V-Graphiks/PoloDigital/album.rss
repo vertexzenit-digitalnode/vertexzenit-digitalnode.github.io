@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0"
+     xmlns:media="http://search.yahoo.com/mrss/"
+     xmlns:jalbum="http://jalbum.net/jalbumrss">
+    <channel>
+        <title>PoloDigital</title>
+   	<link>..</link>
+        <generator>jAlbum 37.7</generator>
+   		<description></description>
+        <jalbum:absolutePath></jalbum:absolutePath>
+        <item>
+            <title>2</title>
+            <link>slides/2.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/2.webp" width="206" height="206"/>
+            <media:content  url="slides/2.webp" width="1600" height="1200"/>
+            <jalbum:exif originalDate="Wed, 31 May 2017 13:37:56 +0200" cameraMake="Apple" cameraModel="iPhone 4S"/>
+            <guid isPermaLink="false">slides/2.webp</guid>
+        </item>
+        <item>
+            <title>3</title>
+            <link>slides/3.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/3.webp" width="206" height="206"/>
+            <media:content  url="slides/3.webp" width="1600" height="1200"/>
+            <jalbum:exif originalDate="Wed, 31 May 2017 13:38:07 +0200" cameraMake="Apple" cameraModel="iPhone 4S"/>
+            <guid isPermaLink="false">slides/3.webp</guid>
+        </item>
+        <item>
+            <title>4</title>
+            <link>slides/4.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/4.webp" width="206" height="206"/>
+            <media:content  url="slides/4.webp" width="1561" height="1200"/>
+            <jalbum:exif originalDate="Wed, 31 May 2017 13:41:09 +0200" cameraMake="Apple" cameraModel="iPhone 4S"/>
+            <guid isPermaLink="false">slides/4.webp</guid>
+        </item>
+        <item>
+            <title>5</title>
+            <link>slides/5.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/5.webp" width="206" height="206"/>
+            <media:content  url="slides/5.webp" width="1565" height="1200"/>
+            <jalbum:exif originalDate="Wed, 31 May 2017 13:41:22 +0200" cameraMake="Apple" cameraModel="iPhone 4S"/>
+            <guid isPermaLink="false">slides/5.webp</guid>
+        </item>
+        <item>
+            <title>6</title>
+            <link>slides/6.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/6.webp" width="206" height="206"/>
+            <media:content  url="slides/6.webp" width="1600" height="1200"/>
+            <jalbum:exif originalDate="Wed, 31 May 2017 13:41:30 +0200" cameraMake="Apple" cameraModel="iPhone 4S"/>
+            <guid isPermaLink="false">slides/6.webp</guid>
+        </item>
+        <item>
+            <title>7</title>
+            <link>slides/7.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/7.webp" width="206" height="206"/>
+            <media:content  url="slides/7.webp" width="837" height="1200"/>
+            <jalbum:exif originalDate="Tue, 06 Jun 2017 13:29:38 +0200" cameraMake="Apple" cameraModel="iPhone 4S"/>
+            <guid isPermaLink="false">slides/7.webp</guid>
+        </item>
+    </channel>
+</rss>

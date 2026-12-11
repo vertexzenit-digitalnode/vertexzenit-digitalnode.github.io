@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0"
+     xmlns:media="http://search.yahoo.com/mrss/"
+     xmlns:jalbum="http://jalbum.net/jalbumrss">
+    <channel>
+        <title>KircheDerAngst</title>
+   	<link>..</link>
+        <generator>jAlbum 37.7</generator>
+   		<description></description>
+        <jalbum:absolutePath></jalbum:absolutePath>
+        <item>
+            <title>CUADERNO35</title>
+            <link>slides/CUADERNO35.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO35.webp" width="206" height="206"/>
+            <media:content type="image/jpeg" url="slides/CUADERNO35.webp" width="1600" height="1066"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:36:02 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO35.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO1</title>
+            <link>slides/CUADERNO1.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO1.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO1.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 12:35:19 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO1.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO2</title>
+            <link>slides/CUADERNO2.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO2.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO2.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 12:35:50 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO2.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO3</title>
+            <link>slides/CUADERNO3.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO3.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO3.webp" width="1600" height="1083"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 12:36:47 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO3.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO4</title>
+            <link>slides/CUADERNO4.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO4.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO4.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:29:53 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO4.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO5</title>
+            <link>slides/CUADERNO5.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO5.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO5.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:30:07 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO5.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO6</title>
+            <link>slides/CUADERNO6.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO6.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO6.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:30:38 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO6.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO7</title>
+            <link>slides/CUADERNO7.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO7.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO7.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:30:52 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO7.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO8</title>
+            <link>slides/CUADERNO8.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO8.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO8.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:31:04 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO8.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO12</title>
+            <link>slides/CUADERNO12.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO12.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO12.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:31:54 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO12.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO11</title>
+            <link>slides/CUADERNO11.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO11.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO11.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:31:43 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO11.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO18</title>
+            <link>slides/CUADERNO18.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO18.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO18.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:33:10 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO18.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO21</title>
+            <link>slides/CUADERNO21.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO21.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO21.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:33:34 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO21.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO22</title>
+            <link>slides/CUADERNO22.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO22.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO22.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:33:59 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO22.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO26</title>
+            <link>slides/CUADERNO26.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO26.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO26.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:34:33 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO26.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO27</title>
+            <link>slides/CUADERNO27.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO27.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO27.webp" width="1600" height="1058"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:34:42 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO27.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO33</title>
+            <link>slides/CUADERNO33.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO33.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO33.webp" width="1600" height="1067"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:35:33 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO33.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO34</title>
+            <link>slides/CUADERNO34.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO34.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO34.webp" width="1600" height="1050"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:35:54 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO34.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO36</title>
+            <link>slides/CUADERNO36.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO36.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO36.webp" width="1600" height="1076"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:36:16 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO36.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO37</title>
+            <link>slides/CUADERNO37.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO37.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO37.webp" width="1600" height="1063"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:36:25 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO37.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO38</title>
+            <link>slides/CUADERNO38.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO38.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO38.webp" width="1600" height="1048"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:36:33 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO38.webp</guid>
+        </item>
+        <item>
+            <title>CUADERNO39</title>
+            <link>slides/CUADERNO39.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/CUADERNO39.webp" width="206" height="206"/>
+            <media:content  url="slides/CUADERNO39.webp" width="1600" height="1080"/>
+            <jalbum:exif originalDate="Sun, 25 Nov 2012 14:36:45 +0100" cameraMake="Canon" cameraModel="Canon EOS 400D DIGITAL"/>
+            <guid isPermaLink="false">slides/CUADERNO39.webp</guid>
+        </item>
+    </channel>
+</rss>

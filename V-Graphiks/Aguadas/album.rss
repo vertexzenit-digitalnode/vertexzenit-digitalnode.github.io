@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0"
+     xmlns:media="http://search.yahoo.com/mrss/"
+     xmlns:jalbum="http://jalbum.net/jalbumrss">
+    <channel>
+        <title>Aguadas</title>
+   	<link>..</link>
+        <generator>jAlbum 37.7</generator>
+   		<description></description>
+        <jalbum:absolutePath></jalbum:absolutePath>
+        <item>
+            <title>1</title>
+            <link>slides/1.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/1.webp" width="206" height="206"/>
+            <media:content  url="slides/1.webp" width="1600" height="1067"/>
+            <guid isPermaLink="false">slides/1.webp</guid>
+        </item>
+        <item>
+            <title>4</title>
+            <link>slides/4.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/4.webp" width="206" height="206"/>
+            <media:content  url="slides/4.webp" width="1233" height="1200"/>
+            <guid isPermaLink="false">slides/4.webp</guid>
+        </item>
+        <item>
+            <title>5</title>
+            <link>slides/5.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/5.webp" width="206" height="206"/>
+            <media:content  url="slides/5.webp" width="1600" height="1072"/>
+            <guid isPermaLink="false">slides/5.webp</guid>
+        </item>
+        <item>
+            <title>6</title>
+            <link>slides/6.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/6.webp" width="206" height="206"/>
+            <media:content  url="slides/6.webp" width="1600" height="1072"/>
+            <guid isPermaLink="false">slides/6.webp</guid>
+        </item>
+        <item>
+            <title>7</title>
+            <link>slides/7.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/7.webp" width="206" height="206"/>
+            <media:content  url="slides/7.webp" width="1430" height="1200"/>
+            <guid isPermaLink="false">slides/7.webp</guid>
+        </item>
+        <item>
+            <title>8</title>
+            <link>slides/8.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/8.webp" width="206" height="206"/>
+            <media:content  url="slides/8.webp" width="1600" height="1074"/>
+            <guid isPermaLink="false">slides/8.webp</guid>
+        </item>
+        <item>
+            <title>9</title>
+            <link>slides/9.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/9.webp" width="206" height="206"/>
+            <media:content  url="slides/9.webp" width="1600" height="1063"/>
+            <guid isPermaLink="false">slides/9.webp</guid>
+        </item>
+        <item>
+            <title>3</title>
+            <link>slides/3.html</link>
+            <pubDate>Sun, 26 Oct 2025 18:49:49 +0100</pubDate>
+            <description></description>
+            <media:description type="html"></media:description>
+            <media:thumbnail url="thumbs/3.webp" width="206" height="206"/>
+            <media:content  url="slides/3.webp" width="1600" height="1072"/>
+            <guid isPermaLink="false">slides/3.webp</guid>
+        </item>
+    </channel>
+</rss>

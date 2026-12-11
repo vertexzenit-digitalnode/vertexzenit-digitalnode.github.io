@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0"
+     xmlns:media="http://search.yahoo.com/mrss/"
+     xmlns:jalbum="http://jalbum.net/jalbumrss">
+    <channel>
+        <title>V-Graphiks</title>
+   	<link>.</link>
+        <generator>jAlbum 37.7</generator>
+   		<description></description>
+        <jalbum:absolutePath></jalbum:absolutePath>
+    	<jalbum:link rel="sub" href="42x31/album.rss" title="42x31" thumbnail="42x31/thumbs/IMG_0106.webp" thumbnailWidth="206" thumbnailHeight="206" />
+    	<jalbum:link rel="sub" href="Aguadas/album.rss" title="Aguadas" thumbnail="Aguadas/thumbs/4.webp" thumbnailWidth="206" thumbnailHeight="206" />
+    	<jalbum:link rel="sub" href="Anamorfosis/album.rss" title="Anamorfosis" thumbnail="Anamorfosis/thumbs/7.webp" thumbnailWidth="206" thumbnailHeight="206" />
+    	<jalbum:link rel="sub" href="Dibujos-Galvez/album.rss" title="Dibujos-Galvez" thumbnail="Dibujos-Galvez/thumbs/Dibujo-1.webp" thumbnailWidth="206" thumbnailHeight="206" />
+    	<jalbum:link rel="sub" href="KircheDerAngst/album.rss" title="KircheDerAngst" thumbnail="KircheDerAngst/thumbs/CUADERNO21.webp" thumbnailWidth="206" thumbnailHeight="206" />
+    	<jalbum:link rel="sub" href="Pintura/album.rss" title="Pintura" thumbnail="Pintura/thumbs/Ballon.webp" thumbnailWidth="206" thumbnailHeight="206" />
+    	<jalbum:link rel="sub" href="PoloDigital/album.rss" title="PoloDigital" thumbnail="PoloDigital/thumbs/2.webp" thumbnailWidth="206" thumbnailHeight="206" />
+    	<jalbum:link rel="sub" href="Temple/album.rss" title="Temple" thumbnail="Temple/thumbs/Remix.webp" thumbnailWidth="206" thumbnailHeight="206" />
+    </channel>
+</rss>
