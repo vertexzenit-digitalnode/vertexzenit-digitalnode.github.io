@@ -19,22 +19,27 @@
 
 <link href="./main.3f6952e4.css" rel="stylesheet">
 <style>
-  /* PlasmaGeo: interactive WebGL background of the hero */
+  /* DataGEO: interactive WebGL background of the hero */
   .hero-full-container { position: relative; overflow: hidden; }
-  #plasmageo {
+  #datageo {
     position: absolute; inset: 0; width: 100%; height: 100%;
     display: block; opacity: 0; transition: opacity 1.2s ease;
     image-rendering: auto; z-index: 0;
+    cursor: grab; touch-action: pan-y;
   }
-  #plasmageo.is-running { opacity: 1; }
+  #datageo.is-dragging { cursor: grabbing; }
+  #datageo.is-running { opacity: 1; }
   .hero-full-container > .container { position: relative; z-index: 1; pointer-events: none; }
   .hero-full-container > .container a { pointer-events: auto; }
-  .plasmageo-credit {
+  .datageo-credit {
     position: absolute; right: 24px; bottom: 18px; z-index: 2;
     font-size: 11px; letter-spacing: 0.05em; color: rgba(255, 255, 255, 0.45);
   }
-  .plasmageo-credit a { color: rgba(255, 255, 255, 0.7); text-decoration: underline; }
-  .plasmageo-credit a:hover { color: #fff; }
+  .datageo-credit a { color: rgba(255, 255, 255, 0.7); text-decoration: underline; }
+  .datageo-credit a:hover { color: #fff; }
+  @media (max-width: 600px) {
+    .datageo-credit { left: 16px; right: 16px; bottom: 14px; text-align: center; font-size: 10px; }
+  }
 </style>
 </head>
 
@@ -70,9 +75,9 @@
 </header>
 <!-- Add your site or app content here -->
   <div class="hero-full-container background-image-container white-text-container" style="background-image: url('./assets/images/Portada.webp')">
-    <canvas id="plasmageo" data-shader="./assets/plasmageo/plasmageo.frag" aria-hidden="true"></canvas>
-    <p class="plasmageo-credit">PlasmaGeo · move the mouse, click ·
-      <a href="./assets/plasmageo/plasmageo.frag" download>download shader (.frag)</a></p>
+    <canvas id="datageo" data-shader="./assets/datageo/datageo.frag" aria-hidden="true"></canvas>
+    <p class="datageo-credit">DataGEO · drag to rotate, click ·
+      <a href="./assets/datageo/datageo.frag" download>download shader</a></p>
     <div class="container">
       <div class="row">
         <div class="col-xs-8">
@@ -108,6 +113,6 @@
 
 
 <script type="text/javascript" src="./main.70a66962.js"></script>
-<script type="text/javascript" src="./assets/plasmageo/plasmageo.js"></script></body>
+<script type="text/javascript" src="./assets/datageo/datageo.js"></script></body>
 
 </html>

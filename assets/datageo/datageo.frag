@@ -1,6 +1,6 @@
 #version 300 es
 // ---------------------------------------------------------------------------------------
-// PlasmaGeo  ·  VertexZenit:DigitalNode
+// DataGEO  ·  VertexZenit:DigitalNode
 // (c) 2026 José Antonio Vertedor Romero  ·  https://vertexzenit-digitalnode.github.io
 // Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) - free to download,
 // use and adapt with attribution.
@@ -8,56 +8,45 @@
 // Polyhedral glass (tetra / octa / cube / icosa / dodeca) with a raymarched volume haze,
 // delayed wireframe echo shells and a geodesic inner mesh. Original code by the author,
 // loosely inspired by the idea of a plasma globe. Written as a GLSL TOP for TouchDesigner,
-// where the uniforms are driven by audio analysis; this WebGL2 port drives them with the
-// mouse (see plasmageo.js).
+// where the uniforms are driven by audio analysis; this WebGL2 version is driven by the
+// pointer (see datageo.js).
+//
+// Web version, lighter than the TouchDesigner one:
+//  - the inner geodesic mesh is computed once per frame on the CPU (uGeoA / uGeoB)
+//    instead of once per pixel;
+//  - fewer samples in the glass span and in the echo-shell searches;
+//  - unused parts of the original (bolts, cage, solid core) removed.
 // ---------------------------------------------------------------------------------------
 precision highp float;
 precision highp int;
 
 in vec2 vUV;
+out vec4 fragColor;
+
 uniform vec2  uRes;        // output resolution in pixels
 uniform float uTime;
 uniform float uSpeed;
-uniform float uCount;
-uniform float uIntensity;
-uniform float uGlow;
 uniform float uHue;
-uniform float uEnergy;
-uniform float uFlicker;
 uniform float uSize;
 uniform float uShake;
 uniform float uGrain;
-uniform vec3  uTouch;
-uniform vec2  uCenter;
 uniform vec2  uCamRot;     // camera orbit: x = yaw, y = pitch (radians)
-uniform float uCamDist;    // camera distance (3.0 frames like the 2D version)
+uniform float uCamDist;    // camera distance
 uniform float uSteps;      // haze volume steps (quality / cost)
 uniform float uShape;      // 0 tetrahedron, 1 octahedron, 2 cube, 3 icosahedron, 4 dodecahedron
 uniform vec2  uPolyRot;    // glass rotation: x = yaw, y = tilt (radians)
-uniform float uCoreTilt;   // inner mesh tilt angle
-uniform float uCoreSpin;   // pyramid rotation around the vertical axis
-uniform float uTipGain;    // brightness of the bolt endpoints on the glass
-uniform float uEdgeGlow;   // glow of the glass and core edges
-uniform float uWaveAmp;    // sound-trace amplitude (fraction of the trace length)
-uniform float uWaveFreq;   // sound-trace cycles along each trace
-uniform float uWaveHarm;   // weight of the 2nd/3rd harmonics
-uniform float uCageSize;   // outer cage radius (x glass size)
-uniform vec2  uCageRot;    // outer cage rotation: yaw, tilt
-uniform float uCageWave;   // vibration of the cage edges
-uniform float uCageMix;    // 0 cube cage, 1 octahedron cage
-uniform float uInNoise;     // inner mesh: noise displacement amount (fraction of radius)
-uniform float uInNoiseFreq; // inner mesh: noise frequency
-uniform float uInNoisePhase;// inner mesh: noise evolution (advances faster with louder audio)
+uniform float uEdgeGlow;   // glow of the glass edges
+uniform float uInNoise;    // inner mesh noise amount (only used for its screen footprint)
+uniform float uCageWave;   // ripple of the inner mesh
 uniform vec2  uEchoA;      // first echo shell: shape, yaw (delayed copy of the main solid)
 uniform vec2  uEchoB;      // second echo shell: shape, yaw (more delayed)
-uniform vec2  uEchoC;      // third echo shell: shape, yaw
-uniform vec2  uEchoD;      // fourth echo shell: shape, yaw
-uniform vec4  uEchoScale;  // size of the four shells (x glass size)
-uniform vec4  uEchoGain;   // brightness of the four shells: fades from the nearest to the farthest
+uniform vec4  uEchoScale;  // size of the shells (x glass size)
+uniform vec4  uEchoGain;   // brightness of the shells
 uniform float uEchoPulse;  // shells breathe out on hits
-uniform float uCageEcho;   // expanding echo cage on hits (0..1)
-
-out vec4 fragColor;
+uniform float uCageEcho;   // expanding echo of the inner mesh on hits (0..1)
+uniform vec2  uCore;       // inner mesh: x = radius, y = echo radius (world units)
+uniform vec3  uGeoA[42];   // inner mesh vertices in view space (12 corners + 30 edge midpoints)
+uniform vec3  uGeoB[42];   // echo copy of the inner mesh
 
 const float PI  = 3.14159265359;
 const float TAU = 6.28318530718;
@@ -103,26 +92,12 @@ float noise3(vec3 x)
                mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y), f.z);
 }
 
-float fbm3(vec3 p, int octaves)
+float fbm2(vec3 p)          // two octaves
 {
-    float v = 0.0;
-    float a = 0.5;
-    float norm = 0.0;
-    for (int i = 0; i < octaves; i++)
-    {
-        v += a * noise3(p);
-        norm += a;
-        p = p * 2.03 + vec3(1.7, 9.2, 3.1);
-        a *= 0.5;
-    }
-    return v / norm;
-}
-
-vec2 rot2(vec2 v, float a)
-{
-    float c = cos(a);
-    float s = sin(a);
-    return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+    float v = 0.5 * noise3(p);
+    p = p * 2.03 + vec3(1.7, 9.2, 3.1);
+    v += 0.25 * noise3(p);
+    return v / 0.75;
 }
 
 vec3 hueShift(vec3 c, float a)
@@ -139,66 +114,6 @@ vec3 hueShift(vec3 c, float a)
                 Y - 1.106 * I2 + 1.703 * Q2);
 }
 
-vec3 bolt(vec2 p, vec2 a, vec2 b, float seed, float t, float wscale, float energy)
-{
-    vec2  ab = b - a;
-    float L  = max(length(ab), 1e-4);
-    vec2  dv = ab / L;
-    vec2  nv = vec2(-dv.y, dv.x);
-    vec2  pa = p - a;
-    float s  = dot(pa, dv) / L;
-    float v  = dot(pa, nv);
-
-    float sc  = clamp(s, 0.0, 1.0);
-    float env = sin(PI * sc);
-
-    float w1 = (noise1(s * 1.9 + t * 0.55, seed) - 0.5) * 2.0 * 0.14 * L * pow(env, 0.8);
-    float w2 = (noise1(s * 11.0 + t * 6.0 * (1.0 + 1.5 * energy), seed + 3.7) - 0.5) * 2.0
-             * (0.0055 + 0.010 * energy) * pow(env, 0.5);
-    float d = abs(v - (w1 + w2));
-
-    float w0 = mix(0.0036, 0.0013, sc) * wscale;
-    float wg = mix(0.020, 0.010, sc) * wscale;
-    float core = exp(-d * d / (w0 * w0));
-    float gl   = exp(-d * d / (wg * wg));
-
-    float ends = smoothstep(-0.03, 0.02, s) * (1.0 - smoothstep(0.97, 1.03, s));
-    float fl   = 1.0 - uFlicker * 0.25 * noise1(t * 30.0, seed + 9.1);
-
-    vec3 cCore = mix(vec3(0.85, 0.92, 1.0), vec3(1.0, 0.75, 0.95), pow(sc, 4.0) * 0.6);
-    vec3 cGlow = mix(vec3(0.28, 0.33, 1.0), vec3(0.90, 0.30, 0.90), pow(sc, 3.0) * 0.7);
-    return (cCore * core * 1.2 + cGlow * gl * 0.38 * uGlow) * ends * fl;
-}
-
-
-vec3 contact(vec2 p, vec2 e, vec2 inward, float depth)
-{
-    vec2  q  = p - e;
-    vec2  nv = vec2(-inward.y, inward.x);
-    float lp = dot(q, inward);
-    float pp = dot(q, nv);
-    float lw = (lp > 0.0) ? 0.040 : 0.022;
-    float body = exp(-(pp * pp / (0.024 * 0.024) + lp * lp / (lw * lw)));
-    float halo = exp(-dot(q, q) / (0.07 * 0.07));
-    float tip  = exp(-pp * pp / (0.0035 * 0.0035)) * smoothstep(0.09, 0.0, lp) * smoothstep(-0.004, 0.006, lp);
-    return (vec3(1.0, 0.30, 0.80) * body * 1.9
-          + vec3(0.90, 0.25, 0.90) * halo * 0.30
-          + vec3(1.0, 0.85, 1.0) * tip * 0.9) * depth;
-}
-
-
-vec3 spike(vec2 p, vec2 dv)
-{
-    vec2  nv = vec2(-dv.y, dv.x);
-    float sa = dot(p, dv);
-    float pe = dot(p, nv);
-    float k  = clamp(sa / 0.070, 0.0, 1.0);
-    float wd = 0.022 * (1.0 - k) + 0.0008;
-    float sp = exp(-pe * pe / (wd * wd)) * smoothstep(0.02, 0.04, sa) * (1.0 - k);
-    return vec3(0.55, 0.50, 1.0) * sp * 1.5;
-}
-
-
 // ---------------------------------------------------------------- 3D scene
 
 const float FOCAL = 1.2;
@@ -208,8 +123,7 @@ const vec3  L2    = vec3(0.8135, -0.2712, 0.4881);   // normalize(0.75, -0.25, 0
 
 vec3  gRo, gRt, gUp, gFw;   // camera
 float gR;                   // glass size (world units)
-float gCs;                  // pyramid size
-mat3  gPolyInv, gCoreInv;   // inverse rotations of the glass and the pyramid
+mat3  gPolyInv;             // inverse rotation of the glass
 
 mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
 mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
@@ -282,35 +196,6 @@ vec3 glassNormal(vec3 x, float h)
                    + k.yxy * sdGlass(x + k.yxy * h) + k.xxx * sdGlass(x + k.xxx * h));
 }
 
-// ---- dark glass pyramid (square base), exact SDF by Inigo Quilez
-float sdPyramid(vec3 p, float h)
-{
-    float m2 = h * h + 0.25;
-    p.xz = abs(p.xz);
-    p.xz = (p.z > p.x) ? p.zx : p.xz;
-    p.xz -= 0.5;
-    vec3 q = vec3(p.z, h * p.y - 0.5 * p.x, h * p.x + 0.5 * p.y);
-    float s = max(-q.x, 0.0);
-    float t = clamp((q.y - 0.5 * p.z) / (m2 + 0.25), 0.0, 1.0);
-    float a = m2 * (q.x + s) * (q.x + s) + q.y * q.y;
-    float b = m2 * (q.x + 0.5 * t) * (q.x + 0.5 * t) + (q.y - m2 * t) * (q.y - m2 * t);
-    float d2 = min(q.y, -q.x * m2 - q.y * 0.5) > 0.0 ? 0.0 : min(a, b);
-    return sqrt((d2 + q.z * q.z) / m2) * sign(max(q.z, -p.y));
-}
-
-float sdCore(vec3 x)
-{
-    vec3 q = abs(gCoreInv * x) - vec3(gCs * 0.92);     // small cube, slightly rounded edges
-    return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - gCs * 0.08;
-}
-
-vec3 coreNormal(vec3 x, float h)
-{
-    const vec2 k = vec2(1.0, -1.0);
-    return normalize(k.xyy * sdCore(x + k.xyy * h) + k.yyx * sdCore(x + k.yyx * h)
-                   + k.yxy * sdCore(x + k.yxy * h) + k.xxx * sdCore(x + k.xxx * h));
-}
-
 vec2 sphIntersect(vec3 ro, vec3 rd, float r)
 {
     float b = dot(ro, rd);
@@ -321,11 +206,11 @@ vec2 sphIntersect(vec3 ro, vec3 rd, float r)
     return vec2(-b - h, -b + h);
 }
 
-// Robust glass span: fixed steps to find the first entry and the first exit after it,
+// Glass span: fixed steps to find the first entry and the first exit after it,
 // a minimum search for edges thinner than one step, then bisection.
 vec2 glassSpan(vec3 ro, vec3 rd, float t0, float t1)
 {
-    const int N = 64;
+    const int N = 24;
     float dt = (t1 - t0) / float(N);
     float tp = t0;
     float fp = sdGlass(ro + rd * t0);
@@ -345,7 +230,7 @@ vec2 glassSpan(vec3 ro, vec3 rd, float t0, float t1)
     {
         if (fm > dt) return vec2(-1.0);
         float lo = max(tm - dt, t0), hi = min(tm + dt, t1);
-        for (int k = 0; k < 14; k++)
+        for (int k = 0; k < 10; k++)
         {
             float m1 = lo + (hi - lo) / 3.0;
             float m2 = hi - (hi - lo) / 3.0;
@@ -356,7 +241,7 @@ vec2 glassSpan(vec3 ro, vec3 rd, float t0, float t1)
         a = max(tm - dt, t0); b = tmid;
         c = tmid; e = min(tm + dt, t1); exited = true;
     }
-    for (int k = 0; k < 10; k++)
+    for (int k = 0; k < 9; k++)
     {
         float m = 0.5 * (a + b);
         if (sdGlass(ro + rd * m) > 0.0) a = m; else b = m;
@@ -364,7 +249,7 @@ vec2 glassSpan(vec3 ro, vec3 rd, float t0, float t1)
     float tout = t1;
     if (exited)
     {
-        for (int k = 0; k < 10; k++)
+        for (int k = 0; k < 9; k++)
         {
             float m = 0.5 * (c + e);
             if (sdGlass(ro + rd * m) <= 0.0) c = m; else e = m;
@@ -374,206 +259,46 @@ vec2 glassSpan(vec3 ro, vec3 rd, float t0, float t1)
     return vec2(0.5 * (a + b), tout);
 }
 
-// ---- sound traces: thin oscilloscope-like waves instead of noisy bolts
-float waveY(float s, float L, float seed, float t)
-{
-    float env = pow(sin(PI * clamp(s, 0.0, 1.0)), 0.9);
-    float f   = uWaveFreq * clamp(L / 0.35, 0.2, 1.4);   // cycles follow the visible length
-    float ph  = seed * 6.2831;
-    float y = sin(TAU * f * s - t * 3.0 + ph)
-            + uWaveHarm * 0.55 * sin(TAU * 2.0 * f * s - t * 5.3 + ph * 1.7)
-            + uWaveHarm * 0.30 * sin(TAU * 3.0 * f * s + t * 7.1 + ph * 2.3);
-    return y * env * uWaveAmp * min(L, 0.35) * mix(0.5, 1.0, smoothstep(0.05, 0.3, L));
-}
+// ---- inner geodesic mesh (icosahedron subdivided once: 120 edges). Vertices arrive in
+// view space from the CPU; each pixel takes the nearest edge and is shaded once.
+const ivec2 GEOE[120] = ivec2[120](
+    ivec2(0,12), ivec2(0,14), ivec2(0,16), ivec2(0,18), ivec2(0,20), ivec2(1,15), ivec2(1,16), ivec2(1,17),
+    ivec2(1,23), ivec2(1,30), ivec2(2,26), ivec2(2,27), ivec2(2,35), ivec2(2,36), ivec2(2,37), ivec2(3,32),
+    ivec2(3,34), ivec2(3,36), ivec2(3,38), ivec2(3,40), ivec2(4,24), ivec2(4,25), ivec2(4,33), ivec2(4,34),
+    ivec2(4,35), ivec2(5,13), ivec2(5,14), ivec2(5,15), ivec2(5,22), ivec2(5,25), ivec2(6,28), ivec2(6,29),
+    ivec2(6,37), ivec2(6,38), ivec2(6,39), ivec2(7,17), ivec2(7,18), ivec2(7,19), ivec2(7,28), ivec2(7,31),
+    ivec2(8,30), ivec2(8,31), ivec2(8,39), ivec2(8,40), ivec2(8,41), ivec2(9,22), ivec2(9,23), ivec2(9,32),
+    ivec2(9,33), ivec2(9,41), ivec2(10,19), ivec2(10,20), ivec2(10,21), ivec2(10,26), ivec2(10,29), ivec2(11,12),
+    ivec2(11,13), ivec2(11,21), ivec2(11,24), ivec2(11,27), ivec2(12,13), ivec2(12,14), ivec2(12,20), ivec2(12,21),
+    ivec2(13,14), ivec2(13,24), ivec2(13,25), ivec2(14,15), ivec2(14,16), ivec2(15,16), ivec2(15,22), ivec2(15,23),
+    ivec2(16,17), ivec2(16,18), ivec2(17,18), ivec2(17,30), ivec2(17,31), ivec2(18,19), ivec2(18,20), ivec2(19,20),
+    ivec2(19,28), ivec2(19,29), ivec2(20,21), ivec2(21,26), ivec2(21,27), ivec2(22,23), ivec2(22,25), ivec2(22,33),
+    ivec2(23,30), ivec2(23,41), ivec2(24,25), ivec2(24,27), ivec2(24,35), ivec2(25,33), ivec2(26,27), ivec2(26,29),
+    ivec2(26,37), ivec2(27,35), ivec2(28,29), ivec2(28,31), ivec2(28,39), ivec2(29,37), ivec2(30,31), ivec2(30,41),
+    ivec2(31,39), ivec2(32,33), ivec2(32,34), ivec2(32,40), ivec2(32,41), ivec2(33,34), ivec2(34,35), ivec2(34,36),
+    ivec2(35,36), ivec2(36,37), ivec2(36,38), ivec2(37,38), ivec2(38,39), ivec2(38,40), ivec2(39,40), ivec2(40,41));
 
-vec3 soundBolt(vec2 p, vec2 a, vec2 b, float seed, float t, float wscale)
-{
-    vec2  ab = b - a;
-    float L  = max(length(ab), 1e-4);
-    vec2  dv = ab / L;
-    vec2  nv = vec2(-dv.y, dv.x);
-    vec2  pa = p - a;
-    float s  = dot(pa, dv) / L;
-    float v  = dot(pa, nv);
-    if (s < -0.05 || s > 1.05 || abs(v) > uWaveAmp * 1.9 * L + 0.05) return vec3(0.0);
+vec3 geoPt(int set, int i) { return (set == 0) ? uGeoA[i] : uGeoB[i]; }
 
-    float sc = clamp(s, 0.0, 1.0);
-    vec3 cCore = mix(vec3(0.85, 0.95, 1.0), vec3(1.0, 0.80, 0.95), pow(sc, 3.0) * 0.6);
-    vec3 cGlow = mix(vec3(0.30, 0.35, 1.0), vec3(0.90, 0.30, 0.90), pow(sc, 3.0) * 0.7);
-    vec3 acc = vec3(0.0);
-    for (int k = 0; k < 3; k++)
-    {
-        float amp = (k == 0) ? 1.0 : ((k == 1) ? 0.55 : -0.75);
-        float ks  = seed + float(k) * 0.37;
-        float tk  = t + float(k) * 0.4;
-        float y0  = waveY(s, L, ks, tk) * amp;
-        float y1  = waveY(s + 0.002, L, ks, tk) * amp;
-        float sl  = (y1 - y0) / (0.002 * L);
-        float dd  = abs(v - y0) / sqrt(1.0 + sl * sl);        // true distance: constant line width
-        float w0  = 0.0012 * wscale;
-        float core = exp(-dd * dd / (w0 * w0));
-        float glow = exp(-dd / (0.008 * wscale));
-        acc += (cCore * core * 1.4 + cGlow * glow * 0.16 * uGlow) * ((k == 0) ? 1.0 : 0.55);
-    }
-    float ends = smoothstep(-0.02, 0.02, s) * (1.0 - smoothstep(0.98, 1.02, s));
-    float fl   = 1.0 - uFlicker * 0.2 * noise1(t * 30.0, seed + 9.1);
-    return acc * ends * fl;
-}
-
-// ---- outer cage: wireframe cube + octahedron whose edges vibrate like strings
-vec3 cageLine(vec2 p, vec3 A, vec3 B, float amp, float ph, float t, float zc0, vec3 tint)
-{
-    vec3  vA = toView(A), vB = toView(B);
-    vec2  a  = FOCAL * vA.xy / max(vA.z, 1e-3);
-    vec2  b  = FOCAL * vB.xy / max(vB.z, 1e-3);
-    vec2  ab = b - a;
-    float L  = max(length(ab), 1e-4);
-    vec2  dv = ab / L;
-    vec2  pa = p - a;
-    float s  = dot(pa, dv) / L;
-    float v  = dot(pa, vec2(-dv.y, dv.x));
-    if (s < -0.02 || s > 1.02 || abs(v) > amp * L + 0.04) return vec3(0.0);
-    float sc = clamp(s, 0.0, 1.0);
-    float A0 = amp * L;
-    float y0 = A0 * sin(PI * sc) * sin(TAU * 3.0 * sc - t * 4.0 + ph);
-    float s1 = clamp(s + 0.003, 0.0, 1.0);
-    float y1 = A0 * sin(PI * s1) * sin(TAU * 3.0 * s1 - t * 4.0 + ph);
-    float sl = (y1 - y0) / (0.003 * L);
-    float dd = abs(v - y0) / sqrt(1.0 + sl * sl);
-    float zm = mix(vA.z, vB.z, sc);
-    float wz = zc0 / max(zm, 1e-3);
-    float w0 = 0.0010 * wz;
-    float fade = mix(1.0, 0.30, smoothstep(zc0 - 0.6, zc0 + 1.0, zm));   // back edges dimmer
-    float core = exp(-dd * dd / (w0 * w0));
-    float glow = exp(-dd / (0.006 * wz));
-    return (vec3(0.92, 0.95, 1.0) * core + tint * glow * 0.18) * fade;
-}
-
-vec3 cage(vec2 p, float R, mat3 M, float amp, float gain, float t, float zc0, vec3 tint)
-{
-    vec3 acc = vec3(0.0);
-    float wc = (1.0 - uCageMix) * gain, wo = uCageMix * gain;
-    if (wc > 0.01)
-    {
-        float h = R * 0.57735;
-        for (int ax = 0; ax < 3; ax++)
-        for (int j = 0; j < 4; j++)
-        {
-            float u = (mod(float(j), 2.0) < 1.0) ? -h : h;
-            float w = (j < 2) ? -h : h;
-            vec3 A = (ax == 0) ? vec3(-h, u, w) : ((ax == 1) ? vec3(u, -h, w) : vec3(u, w, -h));
-            vec3 B = A; if (ax == 0) B.x = h; else if (ax == 1) B.y = h; else B.z = h;
-            acc += cageLine(p, M * A, M * B, amp, float(ax * 4 + j) * 1.3, t, zc0, tint) * wc;
-        }
-    }
-    if (wo > 0.01)
-    {
-        for (int pr = 0; pr < 3; pr++)
-        for (int j = 0; j < 4; j++)
-        {
-            vec3 ea = (pr == 0) ? vec3(1, 0, 0) : ((pr == 1) ? vec3(0, 1, 0) : vec3(0, 0, 1));
-            vec3 eb = (pr == 0) ? vec3(0, 1, 0) : ((pr == 1) ? vec3(0, 0, 1) : vec3(1, 0, 0));
-            float sa = (mod(float(j), 2.0) < 1.0) ? -1.0 : 1.0;
-            float sb = (j < 2) ? -1.0 : 1.0;
-            acc += cageLine(p, M * (ea * sa * R), M * (eb * sb * R), amp, float(pr * 4 + j) * 2.1 + 0.7, t, zc0, tint) * wo;
-        }
-    }
-    return acc;
-}
-
-
-// ---- inner wireframe cube, same line style as the cage
-vec3 wireCube(vec2 p, float h, mat3 M, float amp, float t, float zc0, vec3 tint)
-{
-    vec3 acc = vec3(0.0);
-    for (int ax = 0; ax < 3; ax++)
-    for (int j = 0; j < 4; j++)
-    {
-        float u = (mod(float(j), 2.0) < 1.0) ? -h : h;
-        float w = (j < 2) ? -h : h;
-        vec3 A = (ax == 0) ? vec3(-h, u, w) : ((ax == 1) ? vec3(u, -h, w) : vec3(u, w, -h));
-        vec3 B = A; if (ax == 0) B.x = h; else if (ax == 1) B.y = h; else B.z = h;
-        acc += cageLine(p, M * A, M * B, amp, float(ax * 4 + j) * 0.9 + 4.0, t, zc0, tint);
-    }
-    return acc;
-}
-
-
-// ---- inner wireframe sphere: 4 meridians + 3 parallels, same line style as the cage;
-// the rings ripple radially with the sound
-vec3 spherePt(int ring, float a, float R, float amp, float t)
-{
-    vec3 q;
-    if (ring < 4)
-    {
-        float ph = float(ring) * 0.7854;
-        q = vec3(cos(a) * cos(ph), sin(a), cos(a) * sin(ph));
-    }
-    else
-    {
-        float lat = float(ring - 5) * 0.7854;
-        q = vec3(cos(lat) * cos(a), sin(lat), cos(lat) * sin(a));
-    }
-    return q * R * (1.0 + amp * sin(6.0 * a - t * 4.0 + float(ring) * 1.3));
-}
-
-// Geodesic sphere (icosahedron subdivided once: 80 triangles) in the same thin-line style
-// as the cage. Each pixel takes the nearest edge and is shaded once, so shared edges and
-// vertices never double up. The mesh ripples radially with the sound.
-const vec3 ICO[12] = vec3[12](
-    vec3(-1.0,  PHI, 0.0), vec3( 1.0,  PHI, 0.0), vec3(-1.0, -PHI, 0.0), vec3( 1.0, -PHI, 0.0),
-    vec3( 0.0, -1.0, PHI), vec3( 0.0,  1.0, PHI), vec3( 0.0, -1.0, -PHI), vec3( 0.0,  1.0, -PHI),
-    vec3( PHI,  0.0, -1.0), vec3( PHI,  0.0, 1.0), vec3(-PHI,  0.0, -1.0), vec3(-PHI,  0.0, 1.0));
-const ivec3 ICOF[20] = ivec3[20](
-    ivec3(0, 11, 5), ivec3(0, 5, 1), ivec3(0, 1, 7), ivec3(0, 7, 10), ivec3(0, 10, 11),
-    ivec3(1, 5, 9), ivec3(5, 11, 4), ivec3(11, 10, 2), ivec3(10, 7, 6), ivec3(7, 1, 8),
-    ivec3(3, 9, 4), ivec3(3, 4, 2), ivec3(3, 2, 6), ivec3(3, 6, 8), ivec3(3, 8, 9),
-    ivec3(4, 9, 5), ivec3(2, 4, 11), ivec3(6, 2, 10), ivec3(8, 6, 7), ivec3(9, 8, 1));
-
-vec2 geoProj(vec3 dir, float R, mat3 M, float amp, float t, out vec3 vv)
-{
-    dir = normalize(dir);
-    float nz = noise3(dir * uInNoiseFreq + vec3(1.7, 4.1, uInNoisePhase))
-             + 0.5 * noise3(dir * uInNoiseFreq * 2.1 + vec3(8.3, 2.2, -uInNoisePhase * 1.3)) - 0.75;
-    float r = R * (1.0 + amp * sin(7.0 * dot(dir, vec3(1.0, 1.3, 0.7)) - t * 4.0)) * (1.0 + 1.6 * uInNoise * nz);
-    vv = toView(M * (dir * r));
-    return FOCAL * vv.xy / max(vv.z, 1e-3);
-}
-
-void segMin(vec2 p, vec2 a, vec2 b, vec3 va, vec3 vb, inout float best, inout vec3 bp, inout vec3 bT)
-{
-    vec2  ab = b - a;
-    float h  = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-8), 0.0, 1.0);
-    float dd = length(p - a - ab * h);
-    if (dd < best) { best = dd; bp = mix(va, vb, h); bT = vb - va; }
-}
-
-// Thin grey glass rods. Each rod is lit like a thin cylinder (Kajiya-Kay): it catches a
-// sharp glint only where its direction is perpendicular to the half vector, so the glints
-// slide along the edges as the mesh turns, while the body stays a dim neutral grey.
-void wireSphere(inout vec3 col, vec2 p, vec2 c0, float R, mat3 M, float amp, float gain, float t, float zc0, vec3 tint)
+// Thin grey glass rods lit like thin cylinders (Kajiya-Kay): a sharp glint only where the
+// rod is perpendicular to the half vector, so glints slide along the edges as the mesh turns.
+void wireSphere(inout vec3 col, vec2 p, vec2 c0, float R, float amp, float gain, float zc0, int set)
 {
     float Rm = R * (1.0 + amp) * (1.0 + 1.2 * uInNoise);  // largest radius the noise can reach
     float rp = FOCAL * Rm / max(zc0 - Rm, 1e-3);
     if (length(p - c0) > rp + 0.03) return;               // outside its screen footprint
     float best = 1e9;
     vec3  bp = vec3(0.0, 0.0, zc0), bT = vec3(1.0, 0.0, 0.0);
-    for (int f = 0; f < 20; f++)
+    for (int k = 0; k < 120; k++)
     {
-        ivec3 F = ICOF[f];
-        vec3  A = ICO[F.x], B = ICO[F.y], C = ICO[F.z];
-        vec3  va, vb, vc, vab, vbc, vca;
-        vec2 a  = geoProj(A, R, M, amp, t, va);
-        vec2 b  = geoProj(B, R, M, amp, t, vb);
-        vec2 c  = geoProj(C, R, M, amp, t, vc);
-        vec2 ab = geoProj(A + B, R, M, amp, t, vab);
-        vec2 bc = geoProj(B + C, R, M, amp, t, vbc);
-        vec2 ca = geoProj(C + A, R, M, amp, t, vca);
-        segMin(p, a, ab, va, vab, best, bp, bT);   segMin(p, ab, b, vab, vb, best, bp, bT);
-        segMin(p, b, bc, vb, vbc, best, bp, bT);   segMin(p, bc, c, vbc, vc, best, bp, bT);
-        segMin(p, c, ca, vc, vca, best, bp, bT);   segMin(p, ca, a, vca, va, best, bp, bT);
-        segMin(p, ab, bc, vab, vbc, best, bp, bT); segMin(p, bc, ca, vbc, vca, best, bp, bT);
-        segMin(p, ca, ab, vca, vab, best, bp, bT);
+        vec3 va = geoPt(set, GEOE[k].x);
+        vec3 vb = geoPt(set, GEOE[k].y);
+        vec2 a  = FOCAL * va.xy / max(va.z, 1e-3);
+        vec2 b  = FOCAL * vb.xy / max(vb.z, 1e-3);
+        vec2 ab = b - a;
+        float h  = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-8), 0.0, 1.0);
+        float dd = length(p - a - ab * h);
+        if (dd < best) { best = dd; bp = mix(va, vb, h); bT = vb - va; }
     }
     float wz   = zc0 / max(bp.z, 1e-3);
     float w0   = 0.00055 * wz;
@@ -596,7 +321,6 @@ void wireSphere(inout vec3 col, vec2 p, vec2 c0, float R, mat3 M, float amp, flo
           + vec3(1.0, 0.99, 0.97) * core * glint
           + vec3(0.75, 0.80, 0.90) * halo * (0.05 + 0.20 * glint)) * fade * gain;
 }
-
 
 // ---- echo shells: wireframe copies of the main polyhedron, drawn analytically.
 // Every solid is convex and defined by its gauge G(x) = max_i dot(x, n_i) / c (G = 1 on the
@@ -671,7 +395,7 @@ float echoG(vec3 x, float shp, mat3 Minv, float sc)
     return gg;
 }
 
-vec3 echoEdges(vec3 x, float off, float shp, mat3 Minv, float sc, float zc0, vec3 tint)
+vec3 echoEdges(vec3 x, float off, float shp, mat3 Minv, float sc, vec3 tint)
 {
     vec3  xl = Minv * x / sc;
     float s  = clamp(shp, 0.0, 4.0);
@@ -690,7 +414,7 @@ vec3 echoEdges(vec3 x, float off, float shp, mat3 Minv, float sc, float zc0, vec
     return vec3(0.92, 0.95, 1.0) * core + tint * glow * 0.18;
 }
 
-vec3 echoShell(vec3 ro, vec3 rd, float S, float shp, float yaw, float gain, float zc0, vec3 tint)
+vec3 echoShell(vec3 ro, vec3 rd, float S, float shp, float yaw, float gain, vec3 tint)
 {
     if (gain < 0.01) return vec3(0.0);
     float sc   = gR * S;
@@ -698,7 +422,7 @@ vec3 echoShell(vec3 ro, vec3 rd, float S, float shp, float yaw, float gain, floa
     vec2  tb   = sphIntersect(ro, rd, 1.12 * sc);
     if (tb.y <= 0.0) return vec3(0.0);
     float lo = max(tb.x, 0.0), hi = tb.y;
-    for (int k = 0; k < 22; k++)
+    for (int k = 0; k < 14; k++)
     {
         float m1 = lo + (hi - lo) / 3.0, m2 = hi - (hi - lo) / 3.0;
         if (echoG(ro + rd * m1, shp, Minv, sc) < echoG(ro + rd * m2, shp, Minv, sc)) hi = m2; else lo = m1;
@@ -710,34 +434,22 @@ vec3 echoShell(vec3 ro, vec3 rd, float S, float shp, float yaw, float gain, floa
     {
         // ray passes outside: test the nearest surface point (silhouette edges)
         vec3 xs = xm / gm;
-        return echoEdges(xs, length(xm - xs), shp, Minv, sc, zc0, tint) * gain;
+        return echoEdges(xs, length(xm - xs), shp, Minv, sc, tint) * gain;
     }
     float a = max(tb.x, 0.0), b = tm;
-    for (int k = 0; k < 14; k++) { float m = 0.5 * (a + b); if (echoG(ro + rd * m, shp, Minv, sc) > 1.0) a = m; else b = m; }
+    for (int k = 0; k < 10; k++) { float m = 0.5 * (a + b); if (echoG(ro + rd * m, shp, Minv, sc) > 1.0) a = m; else b = m; }
     float tf = 0.5 * (a + b);
-    return echoEdges(ro + rd * tf, 0.0, shp, Minv, sc, zc0, tint) * gain;   // front edges only: cleaner
+    return echoEdges(ro + rd * tf, 0.0, shp, Minv, sc, tint) * gain;   // front edges only: cleaner
 }
-
 
 void main()
 {
-    vec2 res = uRes;
-    vec2 p   = (vUV.st - 0.5) * res / res.y - uCenter;
+    vec2 p   = (vUV - 0.5) * uRes / uRes.y;
     float t  = uTime * uSpeed;
 
     p  += uShake * 0.012 * vec2(noise1(t * 0.8, 1.0) - 0.5, noise1(t * 0.7, 2.0) - 0.5);
     gR  = uSize;
-    gCs = 0.10 * gR * (1.0 + 0.15 * uEnergy);
     gPolyInv = transpose(rotY(uPolyRot.x) * rotX(uPolyRot.y));
-    {
-        // inner mesh: its own motion, independent from the glass and the echoes.
-        // It spins (uCoreSpin) around an axis that wanders on its own (uCoreTilt).
-        vec3  ax = normalize(vec3(0.75 * sin(uCoreTilt), 1.0, 0.75 * cos(uCoreTilt * 0.71 + 1.3)));
-        float ca = cos(uCoreSpin), sa = sin(uCoreSpin);
-        mat3  K  = mat3(0.0, ax.z, -ax.y,  -ax.z, 0.0, ax.x,  ax.y, -ax.x, 0.0);
-        mat3  Rc = mat3(1.0) + sa * K + (1.0 - ca) * (K * K);   // Rodrigues: rotation about ax
-        gCoreInv = transpose(Rc);
-    }
 
     float cp = cos(uCamRot.y);
     gRo = uCamDist * vec3(sin(uCamRot.x) * cp, sin(uCamRot.y), cos(uCamRot.x) * cp);
@@ -752,21 +464,6 @@ void main()
     float dmin = length(ro - rd * dot(ro, rd));
     vec3  tint = vec3(0.85, 0.35, 0.95);                // plasma colour for edges and reflections
 
-    // ---- pyramid core (sphere traced inside its bounding sphere)
-    float coreT = -1.0;
-    vec2  tcb = vec2(-1.0);                         // the core is a wireframe now: no solid
-    if (tcb.y > 0.0)
-    {
-        float tt = max(tcb.x, 0.0);
-        for (int i = 0; i < 48; i++)
-        {
-            float d = sdCore(ro + rd * tt);
-            if (d < 0.0004 * gR) { coreT = tt; break; }
-            tt += d;
-            if (tt > tcb.y) break;
-        }
-    }
-
     // ---- glass: entry and exit points
     float RB = gR * 1.18;
     vec2  tb = sphIntersect(ro, rd, RB);
@@ -780,21 +477,20 @@ void main()
 
     if (hit)
     {
-        // ---- volumetric haze between the glass and the pyramid
-        float tend = (coreT > 0.0) ? min(tout, coreT) : tout;
-        int   ns   = int(clamp(uSteps, 4.0, 64.0));
-        float dt   = (tend - tin) / float(ns);
+        // ---- volumetric haze inside the glass
+        int   ns   = int(clamp(uSteps, 4.0, 32.0));
+        float dt   = (tout - tin) / float(ns);
         float jit  = hash13(vec3(gl_FragCoord.xy, floor(uTime * 24.0)));
         vec3  acc  = vec3(0.0);
-        for (int i = 0; i < 64; i++)
+        for (int i = 0; i < 32; i++)
         {
             if (i >= ns) break;
             vec3  x  = ro + rd * (tin + (float(i) + jit) * dt);
             float lx = length(x);
             float rr = lx / glassR(x / max(lx, 1e-4));
             vec3  q  = x / gR * 1.7 + vec3(0.0, 0.0, t * 0.06);
-            float s1 = smoothstep(0.35, 0.80, fbm3(q + vec3(0.0, 0.0, 3.0), 2));
-            float s2 = smoothstep(0.40, 0.80, fbm3(q * 1.8 + vec3(7.0, 2.0, 1.0), 2));
+            float s1 = smoothstep(0.35, 0.80, fbm2(q + vec3(0.0, 0.0, 3.0)));
+            float s2 = smoothstep(0.40, 0.80, fbm2(q * 1.8 + vec3(7.0, 2.0, 1.0)));
             float shell = 0.3 + 1.5 * rr * rr;
             acc += (vec3(0.10, 0.10, 0.60) * s1 * s1 + vec3(0.50, 0.10, 0.52) * s2 * s2 * 0.5)
                    * shell * dt / gR;
@@ -829,117 +525,19 @@ void main()
     }
     col += vec3(0.50, 0.15, 0.55) * exp(-max(dmin - gR, 0.0) / (0.05 * kR)) * 0.08 * (hit ? 0.0 : 1.0);
 
-    // ---- bolts: 3D endpoints on the glass, drawn in screen space with depth
     vec2  c0  = proj(vec3(0.0));
     float zc0 = toView(vec3(0.0)).z;
-    float Rsc = FOCAL * gR / sqrt(max(uCamDist * uCamDist - gR * gR, 1e-3));
-    vec3  fx  = vec3(0.0);
-    int   n   = 0;   // bolts removed (was: int(clamp(uCount + 3.0 * uEnergy, 1.0, 12.0)))
-    for (int i = 0; i < 12; i++)
-    {
-        if (i >= n) break;
-        float fi = float(i);
 
-        float life  = 2.4 + 2.6 * hash11(fi * 3.1 + 0.5);
-        float tt    = t / life + hash11(fi * 7.7 + 1.3);
-        float cyc   = floor(tt);
-        float f     = fract(tt);
-        float alpha = smoothstep(0.0, 0.12, f) * (1.0 - smoothstep(0.82, 1.0, f));
-
-        float k1 = hash11(cyc * 13.7 + fi * 5.3);
-        float k2 = hash11(cyc * 7.1  + fi * 11.9 + 3.0);
-        float k3 = hash11(cyc * 3.3  + fi * 17.1 + 5.0);
-        float k4 = hash11(cyc * 9.9  + fi * 2.7 + 8.0);
-
-        float th = k1 * TAU + 0.5 * sin(t * 0.7 + fi * 2.0);
-        float zc = (1.0 - 2.0 * k2) * 0.92;
-        float sr = sqrt(1.0 - zc * zc);
-        vec3 dir = vec3(sr * cos(th), zc, sr * sin(th));
-
-        if (uTouch.z > 0.001)
-        {
-            vec2  tq  = uTouch.xy / Rsc;
-            float tz  = sqrt(max(1.0 - dot(tq, tq), 0.0));
-            vec3  tdv = normalize(gRt * tq.x + gUp * tq.y - gFw * tz + vec3(0.0, 0.0, 1e-4));
-            dir = normalize(mix(dir, tdv, clamp(uTouch.z, 0.0, 1.0) * step(k4, 0.65)));
-        }
-
-        vec3  E     = dir * glassR(dir) * 0.97;
-        vec3  vE    = toView(E);
-        vec2  e     = FOCAL * vE.xy / max(vE.z, 1e-3);
-        float back  = smoothstep(-0.3, 0.9, (vE.z - zc0) / gR);
-        float depth = mix(1.0, 0.40, back);
-        float wsc   = (zc0 / max(vE.z, 1e-3)) * mix(1.0, 1.6, back);
-        vec2  ab    = e - c0;
-        float Le    = length(ab);
-        vec2  dv    = ab / max(Le, 1e-4);
-        vec2  nv    = vec2(-dv.y, dv.x);
-        float seed  = fi * 1.37 + cyc * 0.71;
-
-        vec3 b = soundBolt(p, c0, e, seed, t, wsc) * alpha * depth
-               + contact(p, e, -dv, depth) * alpha * uTipGain;
-
-        if (k3 > 0.78)
-        {
-            float s0   = 0.5 + 0.25 * k4;
-            float w1s  = waveY(s0, Le, seed, t);
-            vec2  bs   = c0 + ab * s0 + nv * w1s;
-            vec3  side = normalize(cross(dir, vec3(0.31, 0.83, 0.46)));
-            vec3  dir2 = normalize(dir + ((k1 < 0.5) ? 0.35 : -0.35) * side);
-            vec3  E2   = dir2 * glassR(dir2) * 0.97 * (0.90 + 0.10 * k2);
-            vec3  vE2  = toView(E2);
-            vec2  e2   = FOCAL * vE2.xy / max(vE2.z, 1e-3);
-            vec2  in2  = normalize(bs - e2 + vec2(1e-5, 0.0));
-            b += soundBolt(p, bs, e2, fi * 2.11 + cyc * 1.3, t, 0.75 * wsc) * alpha * depth;
-            b += contact(p, e2, in2, depth * 0.85) * alpha * uTipGain;
-        }
-        fx += b;
-    }
-    float fmask = hit ? 1.0 : 1.0 - smoothstep(0.0, 0.06 * gR, dmin - gR);
-    col += fx * fmask * uIntensity * (1.0 + 0.5 * uEnergy);
-
-    // ---- light leaking around the pyramid
-    vec2  pc  = p - c0;
-    float rs  = length(pc);
-    float rcs = FOCAL * 1.2 * gCs / max(zc0, 1e-3);
-    if (false) col += (vec3(1.0, 0.40, 0.90) * exp(-max(rs - rcs, 0.0) / 0.03) * 0.8
-          + vec3(0.60, 0.25, 1.0) * exp(-max(rs - rcs, 0.0) / 0.09) * 0.25) * uGlow;
-
-    // ---- outer echoes: the main polyhedron repeated as delayed wireframe shells that
-    // fade out from the nearest to the farthest
+    // ---- outer echoes: the main polyhedron repeated as delayed wireframe shells
     float hs = 1.0 + 0.06 * uEchoPulse;
-    col += echoShell(ro, rd, uEchoScale.x * hs,                          uEchoA.x, uEchoA.y, uEchoGain.x, zc0, tint);
-    col += echoShell(ro, rd, uEchoScale.y * hs * (1.0 + 0.02 * uEchoPulse), uEchoB.x, uEchoB.y, uEchoGain.y, zc0, tint);
-    col += echoShell(ro, rd, uEchoScale.z * hs * (1.0 + 0.04 * uEchoPulse), uEchoC.x, uEchoC.y, uEchoGain.z, zc0, tint);
-    col += echoShell(ro, rd, uEchoScale.w * hs * (1.0 + 0.06 * uEchoPulse), uEchoD.x, uEchoD.y, uEchoGain.w, zc0, tint);
+    col += echoShell(ro, rd, uEchoScale.x * hs,                             uEchoA.x, uEchoA.y, uEchoGain.x, tint);
+    col += echoShell(ro, rd, uEchoScale.y * hs * (1.0 + 0.02 * uEchoPulse), uEchoB.x, uEchoB.y, uEchoGain.y, tint);
 
-    // wireframe sphere, same style as the outer cage, with echo on hits
-    mat3  iM = transpose(gCoreInv);
-    float iR = gCs * 1.6;
+    // ---- inner geodesic mesh, with an expanding echo on hits
     float iA = 2.0 * uCageWave;
-    wireSphere(col, p, c0, iR, iM, iA, 1.0, t, zc0, tint);
+    wireSphere(col, p, c0, uCore.x, iA, 1.0, zc0, 0);
     if (uCageEcho > 0.02)
-        wireSphere(col, p, c0, iR * (1.0 + 0.6 * (1.0 - uCageEcho)), iM * rotY(0.3 * (1.0 - uCageEcho)),
-                   iA * 0.5, 0.7 * uCageEcho * uCageEcho, t, zc0, tint);
-
-    // ---- (unused) solid core shading, kept off by coreT = -1
-    if (coreT > 0.0)
-    {
-        vec3  xc   = ro + rd * coreT;
-        vec3  Nc   = coreNormal(xc, 0.0015 * gCs);
-        vec3  Ncw  = coreNormal(xc, 0.04 * gCs);
-        float edge = smoothstep(0.02, 0.25, 1.0 - dot(Nc, Ncw));
-        float ndv  = clamp(dot(Nc, -rd), 0.0, 1.0);
-        float F    = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
-        vec3  Rf   = reflect(rd, Nc);
-        float sp   = pow(max(dot(Rf, L1), 0.0), 220.0) * 1.6 + pow(max(dot(Rf, L2), 0.0), 70.0) * 0.4;
-        float env  = 0.5 + 0.5 * Rf.y;                  // dim gradient reflection
-        vec3 shade = vec3(0.010, 0.006, 0.022)
-                   + tint * F * (0.25 + 0.35 * env)
-                   + vec3(1.0, 0.95, 1.0) * sp
-                   + tint * edge * 0.7 * uEdgeGlow;
-        col = mix(col, shade, 0.88);                     // 12 % of the plasma shows through
-    }
+        wireSphere(col, p, c0, uCore.y, iA * 0.5, 0.7 * uCageEcho * uCageEcho, zc0, 1);
 
     col = 1.0 - exp(-col * 1.25);
     col = hueShift(col, uHue);
