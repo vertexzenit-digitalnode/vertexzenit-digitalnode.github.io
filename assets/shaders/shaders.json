@@ -7,11 +7,10 @@
     "date": "2026-12-11"
   },
   {
-    "id": "gyroid",
-    "title": "Gyroid",
+    "id": "interval",
+    "title": "Interval",
     "hint": "drag to rotate, click",
-    "file": "gyroid.frag",
-    "date": "2026-12-17",
-    "draft": true
+    "file": "interval.frag",
+    "date": "2026-12-17"
   }
 ]
