@@ -1,0 +1,93 @@
+/* VZ:DN reading type for inner pages (About, projects, contact).
+   Roles: display and headings in Space Grotesk (the home page face),
+   prose in Space Grotesk 400 at a readable size and measure,
+   labels and metadata in Roboto Mono, the template's voice, kept small and short.
+   Scoped to the page content so the template navigation is untouched. */
+
+:root {
+  --vz-sans: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --vz-mono: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+  --vz-ink: #111018;
+  --vz-ink-soft: #4a4760;
+  --vz-measure: 66ch;
+}
+
+/* display */
+.section-container h1,
+.section-container .h1,
+.section-container h1.h2 {
+  font-family: var(--vz-sans);
+  font-weight: 500;
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--vz-ink);
+  text-wrap: balance;
+}
+
+/* section headings */
+.section-container h2,
+.section-container h3,
+.section-container h4 {
+  font-family: var(--vz-sans);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--vz-ink);
+  text-wrap: balance;
+}
+.section-container h2:not(.h1) { font-size: clamp(24px, 2.4vw, 30px); }
+.section-container h3 { font-size: 22px; margin-top: 1.8em; margin-bottom: 0.5em; }
+.section-container h4 { font-size: 18px; }
+
+/* prose */
+.section-container p,
+.section-container li,
+.section-container dd {
+  font-family: var(--vz-sans);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.65;
+  letter-spacing: 0;
+  color: var(--vz-ink);
+  text-wrap: pretty;
+}
+.section-container p { max-width: var(--vz-measure); margin: 0 0 1em; }
+.section-container .text-center p { margin-left: auto; margin-right: auto; }
+.section-container li { max-width: var(--vz-measure); }
+.section-container strong, .section-container b { font-weight: 500; }
+
+/* pull quotes */
+.section-container blockquote,
+.section-container blockquote p {
+  font-family: var(--vz-sans);
+  font-weight: 300;
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  color: var(--vz-ink);
+  max-width: 34ch;
+}
+
+/* labels and metadata: short, mono */
+.section-container small,
+.section-container figcaption,
+.section-container .btn,
+.footer-container p,
+.footer-container a {
+  font-family: var(--vz-mono);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+.section-container .btn { text-transform: none; }
+.section-container figcaption { color: var(--vz-ink-soft); margin-top: 8px; }
+
+@media (max-width: 767px) {
+  .section-container p,
+  .section-container li,
+  .section-container dd { font-size: 16px; line-height: 1.6; }
+}
