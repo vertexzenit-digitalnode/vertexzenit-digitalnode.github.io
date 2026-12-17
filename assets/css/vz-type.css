@@ -105,6 +105,13 @@
 .vz-contact .vz-place { font-family: var(--vz-mono); font-size: 13px; color: var(--vz-ink-soft); }
 .footer-container .vz-foot-mail { margin-left: 0.5em; }
 
+/* touch targets: inline links get a taller hit area without moving the text */
+.section-container p a, .section-container small a, .footer-container a { padding-block: 4px; }
+
+/* SoundCloud's embed credit line ships at 10px light grey: make it readable */
+.section-container iframe + div { font-size: 13px !important; color: var(--vz-ink-soft) !important; line-height: 1.6 !important; }
+.section-container iframe + div a { color: var(--vz-ink-soft) !important; padding-block: 4px; }
+
 @media (max-width: 767px) {
   .section-container p,
   .section-container li,
