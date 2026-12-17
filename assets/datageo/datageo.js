@@ -482,7 +482,8 @@
   var FALLBACK_URL = SHADER_URL;
   var MANIFEST = canvas.getAttribute('data-manifest');
   var chosen = MANIFEST
-    ? fetch(MANIFEST).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    ? fetch(MANIFEST, { cache: 'no-cache' }).then(   // revalidate every visit, so a new shader shows at once
+        function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (list) {
           var e = pick(list || []);
           if (!e) return FALLBACK_URL;
