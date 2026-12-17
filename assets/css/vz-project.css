@@ -1,0 +1,99 @@
+/* Project pages: one reading column in the DataGEO world of Home, Works and About.
+   Ground #020108, text #e8ecff / #b7bde8, labels #8f97c9, accent #ff8cf0, lines rgba(125,139,255,.3). */
+
+body.vz-project { background: #020108; color: #e8ecff; }
+.vz-project .navbar-inverse { background-color: rgba(2, 1, 8, 0.92); }
+.vz-project .navbar-inverse .navbar-nav > .active > a { color: #fff; background: transparent; }
+.vz-project a:focus-visible { outline: 2px solid #ff8cf0; outline-offset: 3px; }
+
+.pj { width: min(760px, 100% - 40px); margin: 0 auto; padding: 112px 0 64px; }
+
+/* head: number, title, fields, opening line */
+.pj-meta { display: flex; justify-content: space-between; gap: 16px; margin: 0;
+           font-family: "Roboto Mono", monospace; font-size: 14px; letter-spacing: 0; color: #8f97c9; }
+.pj-meta .pj-n { color: #ff8cf0; }
+.pj-meta a { color: #8f97c9; text-decoration: none; padding-block: 4px; }
+.pj-meta a:hover { color: #fff; }
+.pj-head h1 { font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: clamp(40px, 6vw, 72px); line-height: 1;
+              letter-spacing: -0.015em; color: #fff; margin: 14px 0 12px; text-transform: none; overflow-wrap: anywhere; }
+.pj-head h1::before, .pj-head h1::after { content: none; }
+.pj-fields { font-family: "Roboto Mono", monospace; font-size: 14px; line-height: 1.6; letter-spacing: 0; color: #b7bde8; margin: 0; }
+.pj-quote { font-family: "Space Grotesk", sans-serif; font-weight: 300; font-style: italic; font-size: 19px; line-height: 1.45;
+            color: #b7bde8; margin: 0; max-width: 46ch; }
+.pj-lede { font-family: "Space Grotesk", sans-serif; font-weight: 300; font-size: clamp(20px, 2.2vw, 24px); line-height: 1.4;
+           letter-spacing: 0; color: #e8ecff; margin: 28px 0 0; max-width: 40ch; }
+
+/* document buttons ([TXT]): open the article or thesis in a new tab */
+.pj-docs { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
+.pj-doc { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; box-sizing: border-box;
+          border: 1px solid #ff8cf0; color: #fff; text-decoration: none;
+          font-family: "Roboto Mono", monospace; font-size: 14px; letter-spacing: 0; }
+.pj-doc span { color: #b7bde8; font-size: 13px; }
+.pj-doc:hover, .pj-doc:focus { color: #fff; text-decoration: none; background: rgba(255, 140, 240, 0.12); }
+.pj-doc:hover span { color: #e8ecff; }
+
+/* body: the page's own media and text, in order, at column width */
+.pj-body { margin-top: 32px; }
+.pj-body .container, .pj-body .row, .pj-body [class*="col-"] { width: auto; float: none; padding: 0; margin: 0; }
+.pj-body .row::before, .pj-body .row::after { content: none; }
+.pj-body .section-container-spacer { margin: 0; }
+.pj-body .card-container { padding: 0; margin: 0; }
+.pj-body > * + *, .pj-body .row > * + * { margin-top: 0; }
+
+.pj-body .embed-responsive, .pj-body iframe { margin: 0 0 10px; border: 1px solid rgba(255, 140, 240, 0.55); background: #0b0820; }
+.pj-body iframe[style*="height: 42px"], .pj-body iframe[height="166"] { border-color: rgba(125, 139, 255, 0.3); }
+.pj-body img { display: block; max-width: 100%; height: auto; margin: 32px 0 10px; border: 1px solid rgba(125, 139, 255, 0.3); }
+
+.pj-body p, .pj-body li { font-family: "Space Grotesk", sans-serif; font-weight: 400; font-size: 17px; line-height: 1.65;
+                          letter-spacing: 0; color: #b7bde8; margin: 0 0 18px; max-width: 66ch; }
+.pj-body p:empty { display: none; }
+.pj-body .embed-responsive + p, .pj-body iframe + p, .pj-body img + p {
+  font-family: "Roboto Mono", monospace; font-size: 13px; line-height: 1.6; color: #8f97c9; margin: 0 0 32px; }
+.pj-body small { font-family: "Space Grotesk", sans-serif; font-size: 15px; line-height: 1.7; color: #8f97c9; }
+.pj-body a { color: #e8ecff; text-decoration: none; border-bottom: 1px solid #ff8cf0; padding-block: 4px; }
+.pj-body a:hover { color: #fff; border-bottom-width: 2px; }
+.pj-body h2, .pj-body h3 { font-family: "Roboto Mono", monospace; font-weight: 400; font-size: 14px; letter-spacing: 0;
+                           text-transform: none; color: #8f97c9; margin: 40px 0 14px; }
+.pj-body h2::before, .pj-body h2::after, .pj-body h3::before, .pj-body h3::after { content: none; }
+.pj-body blockquote { border: 0; padding: 0; margin: 0 0 18px; }
+/* SoundCloud's credit line under its player */
+.pj-body iframe + div { font-family: "Roboto Mono", monospace !important; font-size: 13px !important; color: #8f97c9 !important;
+                        line-height: 1.6 !important; margin: 0 0 32px; }
+.pj-body iframe + div a { color: #8f97c9 !important; border: 0; }
+
+/* the project's own image closes the page */
+.pj-hero { margin: 40px 0 0; }
+.pj-hero img { display: block; width: 100%; height: auto; border: 1px solid rgba(125, 139, 255, 0.3); }
+
+/* previous / next */
+.pj-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; padding-top: 20px;
+         border-top: 1px solid rgba(125, 139, 255, 0.3); }
+.pj-pn a { display: flex; flex-direction: column; gap: 6px; min-height: 44px; text-decoration: none; color: #e8ecff;
+           font-family: "Space Grotesk", sans-serif; font-size: 18px; line-height: 1.25; }
+.pj-pn a:last-child { text-align: right; align-items: flex-end; }
+.pj-pn a span { font-family: "Roboto Mono", monospace; font-size: 13px; color: #8f97c9; }
+.pj-pn a:hover { color: #fff; }
+.pj-pn a:hover span { color: #ff8cf0; }
+
+/* the other works, beside the column on wide screens */
+.pj-side { display: none; }
+@media (min-width: 1240px) {
+  .pj-side { display: block; position: fixed; top: 120px; right: 40px; width: 200px; }
+  .pj-side p { font-family: "Roboto Mono", monospace; font-size: 13px; color: #6f78ad; margin: 0 0 8px; letter-spacing: 0; }
+  .pj-side ol { list-style: none; margin: 0; padding: 0; }
+  .pj-side a { display: flex; gap: 8px; padding: 3px 0; min-height: 24px; box-sizing: border-box; text-decoration: none;
+               font-family: "Roboto Mono", monospace; font-size: 13px; letter-spacing: 0; color: #8f97c9; }
+  .pj-side a span { color: #6f78ad; }
+  .pj-side a:hover { color: #fff; }
+  .pj-side a[aria-current="page"], .pj-side a[aria-current="page"] span { color: #ff8cf0; }
+}
+
+.vz-project .footer-container { background: #020108; color: #8f97c9; border-top: 1px solid rgba(125, 139, 255, 0.2); }
+.vz-project .footer-container p, .vz-project .footer-container a { letter-spacing: 0; font-size: 13px; }
+.vz-project .footer-container a { color: #b7bde8; padding-block: 4px; }
+
+@media (max-width: 640px) {
+  .pj { padding-top: 88px; }
+  .pj-body p, .pj-body li { font-size: 16px; }
+  .pj-pn a { font-size: 16px; }
+}
