@@ -1,0 +1,73 @@
+/* V-Graphiks in the VZ:DN world: the jAlbum Tiger gallery re-dressed to match Works
+   (near-black ground, blue-magenta hairlines, Space Grotesk titles, Roboto Mono labels).
+   Loaded after res/common.css; the gallery's own scripts and lightbox are untouched. */
+
+:root {
+  --vz-ground: #020108;
+  --vz-ink: #e8ecff;
+  --vz-soft: #b7bde8;
+  --vz-dim: #8f97c9;
+  --vz-line: rgba(125, 139, 255, 0.35);
+  --vz-lit: #ff8cf0;
+  --vz-sans: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --vz-mono: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+html, body, body.dark-mode, #main, .content, .base-overlay { background: var(--vz-ground) !important; color: var(--vz-ink); }
+body { font-family: var(--vz-sans); }
+
+/* site navigation, same items as every other page */
+.vz-sitenav { display: flex; gap: 0; align-items: center; overflow-x: auto; white-space: nowrap;
+              padding: 22px 40px 14px; background: var(--vz-ground); position: relative; z-index: 100001; }
+.vz-sitenav a { font-family: var(--vz-mono); font-weight: 300; font-size: 13px; letter-spacing: 0.02em;
+                color: var(--vz-dim); text-decoration: none; padding: 6px 14px; border-left: 1px solid rgba(232, 236, 255, 0.5); line-height: 1.4; }
+.vz-sitenav a:first-child { border-left: 0; padding-left: 0; }
+.vz-sitenav a:hover, .vz-sitenav a:focus-visible { color: #fff; }
+.vz-sitenav a[aria-current="page"] { color: #fff; font-weight: 400; }
+
+/* album bar: the list of series, quieter, under the site navigation */
+.top-bar, .top-bar.sticky, .top-bar .cont { background: rgba(2, 1, 8, 0.94) !important; box-shadow: none !important; }
+.top-bar { border-bottom: 1px solid var(--vz-line); }
+.top-bar .navigation .icon-home { display: none !important; }
+.top-bar .navigation a, .top-bar .dropdown a { font-family: var(--vz-mono) !important; font-size: 13px !important; font-weight: 300 !important;
+                                               color: var(--vz-soft) !important; letter-spacing: 0.01em; }
+.top-bar .navigation a:hover, .top-bar .dropdown a:hover, .top-bar .actual > a { color: var(--vz-lit) !important; background: transparent !important; }
+
+/* hero: the series image under a dark veil, title in the display face */
+.hero .hero-overlay { background-color: rgba(2, 1, 8, 0.55) !important; background-image: none !important; }
+.hero h1 { font-family: var(--vz-sans) !important; font-weight: 500 !important; font-style: normal !important;
+           font-size: clamp(34px, 4.6vw, 60px) !important; letter-spacing: -0.01em; color: #fff !important; text-shadow: none !important; }
+.hero .button, .hero .back-btn { background: transparent !important; border: 1px solid rgba(232, 236, 255, 0.45) !important; box-shadow: none !important; color: #fff !important; }
+.hero .start-show .text { font-family: var(--vz-mono); font-size: 13px; color: var(--vz-soft); }
+
+/* folder cards and thumbnails: images on black with a hairline, magenta when lit */
+.card, .card .caption { background: transparent !important; box-shadow: none !important; }
+.card .thumb { border: 1px solid var(--vz-line); border-radius: 0 !important; background: #0b0820; }
+.card:hover .thumb, .card .thumb:focus-visible { border-color: var(--vz-lit); }
+.card .thumb img { border-radius: 0 !important; }
+.card .caption h3, .card .caption h3 a { font-family: var(--vz-sans) !important; font-weight: 500 !important; font-style: normal !important;
+                                         font-size: 17px !important; color: var(--vz-ink) !important; text-align: left; letter-spacing: 0; }
+.card .caption { padding: 10px 0 18px !important; }
+
+/* previous / next series */
+.prev-next-links .cont > *, .prev-next-links .button { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+.prev-next-links .button { border: 1px solid var(--vz-line) !important; color: var(--vz-ink) !important;
+                           font-family: var(--vz-mono) !important; font-size: 13px !important; min-height: 44px; display: inline-flex !important; align-items: center; }
+.prev-next-links .button:hover { border-color: var(--vz-lit) !important; color: #fff !important; }
+
+/* footer, as on the rest of the site */
+.footer, .footer.opaque, .footer .cont { background: var(--vz-ground) !important; color: var(--vz-dim) !important; }
+.footer { border-top: 1px solid rgba(125, 139, 255, 0.2); }
+.footer, .footer a { font-family: var(--vz-mono) !important; font-size: 13px !important; letter-spacing: 0; }
+.footer a { color: var(--vz-soft) !important; }
+.footer .bottom-navigation a:hover, .footer a:hover { color: #fff !important; }
+.footer .vz-credits { display: block; width: 100%; text-align: center; padding: 8px 0 4px; }
+.footer .vz-credits img { width: 1em; vertical-align: -2px; margin-right: 4px; }
+.footer .vz-jalbum { display: block; text-align: center; font-size: 11px; opacity: 0.7; padding-bottom: 10px; }
+
+a:focus-visible { outline: 2px solid var(--vz-lit) !important; outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .vz-sitenav { padding: 14px 20px 8px; flex-wrap: wrap; overflow: visible; white-space: normal; row-gap: 2px; }
+  .vz-sitenav a { padding: 8px 10px; font-size: 12px; }
+}
