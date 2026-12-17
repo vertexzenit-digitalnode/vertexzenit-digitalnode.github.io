@@ -1,0 +1,18 @@
+/* VertexZenit:DigitalNode · shared browser surfaces for every page, after the template CSS.
+   Selection, keyboard focus, scrollbars and the current page in the nav, in DataGEO's palette. */
+
+::selection { background: rgba(255, 140, 240, 0.35); color: #fff; }
+
+html { scrollbar-color: rgba(125, 139, 255, 0.45) #020108; }
+
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid #ff8cf0; outline-offset: 3px;
+}
+a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
+
+/* the page you are on: brighter and heavier, the same on every page */
+.navbar-inverse .navbar-nav > .active > a,
+.navbar-inverse .navbar-nav > .active > a:hover,
+.navbar-inverse .navbar-nav > .active > a:focus {
+  color: #e8ecff; background: transparent; font-weight: 700;
+}

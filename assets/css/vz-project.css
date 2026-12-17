@@ -37,7 +37,7 @@ body.vz-project { background: #020108; color: #e8ecff; }
 .pj-body .container, .pj-body .row, .pj-body [class*="col-"] { width: auto; float: none; padding: 0; margin: 0; }
 .pj-body .row::before, .pj-body .row::after { content: none; }
 .pj-body .section-container-spacer { margin: 0; }
-.pj-body .card-container { padding: 0; margin: 0; }
+.pj-body .card-container { padding: 0; margin: 0; background: transparent; box-shadow: none; }
 .pj-body > * + *, .pj-body .row > * + * { margin-top: 0; }
 
 .pj-body .embed-responsive, .pj-body iframe { margin: 0 0 10px; border: 1px solid rgba(255, 140, 240, 0.55); background: #0b0820; }
