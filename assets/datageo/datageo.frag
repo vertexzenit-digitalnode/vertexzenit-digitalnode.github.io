@@ -12,7 +12,7 @@
 // pointer (see datageo.js).
 //
 // Web version, lighter than the TouchDesigner one:
-//  - the inner geodesic mesh is computed once per frame on the CPU (uGeoA / uGeoB)
+//  - the inner solid (the dual of the outer one) is computed once per frame on the CPU (uInA / uInB)
 //    instead of once per pixel;
 //  - fewer samples in the glass span and in the echo-shell searches;
 //  - unused parts of the original (bolts, cage, solid core) removed.
@@ -45,8 +45,9 @@ uniform vec4  uEchoGain;   // brightness of the shells
 uniform float uEchoPulse;  // shells breathe out on hits
 uniform float uCageEcho;   // expanding echo of the inner mesh on hits (0..1)
 uniform vec2  uCore;       // inner mesh: x = radius, y = echo radius (world units)
-uniform vec3  uGeoA[42];   // inner mesh vertices in view space (12 corners + 30 edge midpoints)
-uniform vec3  uGeoB[42];   // echo copy of the inner mesh
+uniform vec3  uInA[60];    // inner solid: edge endpoints in view space (2 per edge, up to 30 edges)
+uniform vec3  uInB[60];    // the previous inner solid, flying out as the echo after a click
+uniform ivec2 uInN;        // edge counts of uInA and uInB
 
 const float PI  = 3.14159265359;
 const float TAU = 6.28318530718;
@@ -259,27 +260,10 @@ vec2 glassSpan(vec3 ro, vec3 rd, float t0, float t1)
     return vec2(0.5 * (a + b), tout);
 }
 
-// ---- inner geodesic mesh (icosahedron subdivided once: 120 edges). Vertices arrive in
-// view space from the CPU; each pixel takes the nearest edge and is shaded once.
-const ivec2 GEOE[120] = ivec2[120](
-    ivec2(0,12), ivec2(0,14), ivec2(0,16), ivec2(0,18), ivec2(0,20), ivec2(1,15), ivec2(1,16), ivec2(1,17),
-    ivec2(1,23), ivec2(1,30), ivec2(2,26), ivec2(2,27), ivec2(2,35), ivec2(2,36), ivec2(2,37), ivec2(3,32),
-    ivec2(3,34), ivec2(3,36), ivec2(3,38), ivec2(3,40), ivec2(4,24), ivec2(4,25), ivec2(4,33), ivec2(4,34),
-    ivec2(4,35), ivec2(5,13), ivec2(5,14), ivec2(5,15), ivec2(5,22), ivec2(5,25), ivec2(6,28), ivec2(6,29),
-    ivec2(6,37), ivec2(6,38), ivec2(6,39), ivec2(7,17), ivec2(7,18), ivec2(7,19), ivec2(7,28), ivec2(7,31),
-    ivec2(8,30), ivec2(8,31), ivec2(8,39), ivec2(8,40), ivec2(8,41), ivec2(9,22), ivec2(9,23), ivec2(9,32),
-    ivec2(9,33), ivec2(9,41), ivec2(10,19), ivec2(10,20), ivec2(10,21), ivec2(10,26), ivec2(10,29), ivec2(11,12),
-    ivec2(11,13), ivec2(11,21), ivec2(11,24), ivec2(11,27), ivec2(12,13), ivec2(12,14), ivec2(12,20), ivec2(12,21),
-    ivec2(13,14), ivec2(13,24), ivec2(13,25), ivec2(14,15), ivec2(14,16), ivec2(15,16), ivec2(15,22), ivec2(15,23),
-    ivec2(16,17), ivec2(16,18), ivec2(17,18), ivec2(17,30), ivec2(17,31), ivec2(18,19), ivec2(18,20), ivec2(19,20),
-    ivec2(19,28), ivec2(19,29), ivec2(20,21), ivec2(21,26), ivec2(21,27), ivec2(22,23), ivec2(22,25), ivec2(22,33),
-    ivec2(23,30), ivec2(23,41), ivec2(24,25), ivec2(24,27), ivec2(24,35), ivec2(25,33), ivec2(26,27), ivec2(26,29),
-    ivec2(26,37), ivec2(27,35), ivec2(28,29), ivec2(28,31), ivec2(28,39), ivec2(29,37), ivec2(30,31), ivec2(30,41),
-    ivec2(31,39), ivec2(32,33), ivec2(32,34), ivec2(32,40), ivec2(32,41), ivec2(33,34), ivec2(34,35), ivec2(34,36),
-    ivec2(35,36), ivec2(36,37), ivec2(36,38), ivec2(37,38), ivec2(38,39), ivec2(38,40), ivec2(39,40), ivec2(40,41));
-
-vec3 geoPt(int set, int i) { return (set == 0) ? uGeoA[i] : uGeoB[i]; }
-
+// ---- inner solid: the dual of the outer one (tetra -> inverted tetra, octa <-> cube,
+// icosa <-> dodeca), at most 30 edges. Edge endpoints arrive in view space from the CPU;
+// each pixel takes the nearest edge and is shaded once.
+vec3 inPt(int set, int i) { return (set == 0) ? uInA[i] : uInB[i]; }
 // Thin grey glass rods lit like thin cylinders (Kajiya-Kay): a sharp glint only where the
 // rod is perpendicular to the half vector, so glints slide along the edges as the mesh turns.
 void wireSphere(inout vec3 col, vec2 p, vec2 c0, float R, float amp, float gain, float zc0, int set)
@@ -289,10 +273,12 @@ void wireSphere(inout vec3 col, vec2 p, vec2 c0, float R, float amp, float gain,
     if (length(p - c0) > rp + 0.03) return;               // outside its screen footprint
     float best = 1e9;
     vec3  bp = vec3(0.0, 0.0, zc0), bT = vec3(1.0, 0.0, 0.0);
-    for (int k = 0; k < 120; k++)
+    int n = (set == 0) ? uInN.x : uInN.y;
+    for (int k = 0; k < 30; k++)
     {
-        vec3 va = geoPt(set, GEOE[k].x);
-        vec3 vb = geoPt(set, GEOE[k].y);
+        if (k >= n) break;
+        vec3 va = inPt(set, 2 * k);
+        vec3 vb = inPt(set, 2 * k + 1);
         vec2 a  = FOCAL * va.xy / max(va.z, 1e-3);
         vec2 b  = FOCAL * vb.xy / max(vb.z, 1e-3);
         vec2 ab = b - a;

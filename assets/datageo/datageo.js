@@ -113,7 +113,7 @@
     warpPhase: 0,
     inAmt: 0.04, inFreq: 1.1, inAmtF: 0.04, inFreqF: 1.1
   };
-  var HUE_BASE = 2.75;    // green, as in the TouchDesigner version
+  var HUE_BASE = 0.8;     // blue with a touch of magenta (2.75 = green, as in TouchDesigner)
 
   // shape sequence: tetra 0 -> octa 1 -> cube 2 -> icosa 3 -> dodeca 4, then back (ping-pong),
   // so every step is a smooth morph between neighbouring solids
@@ -127,6 +127,9 @@
     S.hits += 1;
     if (shapeStep + shapeDir > 4 || shapeStep + shapeDir < 0) shapeDir = -shapeDir;
     shapeStep += shapeDir;
+    // the inner solid switches to the dual of the new outer shape; the old one flies out as the echo
+    innerPrev = innerCur;
+    innerCur = DUAL[shapeStep];
   }
 
   function update(dt, now) {
@@ -220,23 +223,45 @@
     rotBasis(r, -aY);
   }
 
-  // ---------------------------------------------------------------- inner mesh on the CPU
-  var PHI = 1.61803399;
-  var ICO = [[-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0], [0, -1, PHI], [0, 1, PHI],
-             [0, -1, -PHI], [0, 1, -PHI], [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]];
-  var MIDS = [[0, 11], [5, 11], [0, 5], [1, 5], [0, 1], [1, 7], [0, 7], [7, 10], [0, 10], [10, 11],
-              [5, 9], [1, 9], [4, 11], [4, 5], [2, 10], [2, 11], [6, 7], [6, 10], [1, 8], [7, 8],
-              [3, 9], [4, 9], [3, 4], [2, 4], [2, 3], [2, 6], [3, 6], [6, 8], [3, 8], [8, 9]];
-  var DIRS = [];
-  (function () {
+  // ---------------------------------------------------------------- inner solid on the CPU
+  // The inner wireframe is always the dual ("opposite") of the outer solid:
+  //   tetra -> inverted tetra, octa <-> cube, icosa <-> dodeca.
+  var PHI = 1.61803399, IPHI = 1 / PHI;
+  var SOLIDS = (function () {
     function nrm(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
-    for (var i = 0; i < 12; i++) DIRS.push(nrm(ICO[i]));
-    for (var j = 0; j < 30; j++) {
-      var a = ICO[MIDS[j][0]], b = ICO[MIDS[j][1]];
-      DIRS.push(nrm([a[0] + b[0], a[1] + b[1], a[2] + b[2]]));
+    function make(verts) {
+      verts = verts.map(nrm);
+      var min = 1e9, i, j, d, edges = [];
+      for (i = 0; i < verts.length; i++) for (j = i + 1; j < verts.length; j++) {
+        d = Math.hypot(verts[i][0] - verts[j][0], verts[i][1] - verts[j][1], verts[i][2] - verts[j][2]);
+        if (d < min) min = d;
+      }
+      for (i = 0; i < verts.length; i++) for (j = i + 1; j < verts.length; j++) {
+        d = Math.hypot(verts[i][0] - verts[j][0], verts[i][1] - verts[j][1], verts[i][2] - verts[j][2]);
+        if (d < min * 1.01) edges.push([i, j]);                  // nearest neighbours = edges
+      }
+      return { v: verts, e: edges };
     }
+    var cube = [], dode = [], i;
+    for (i = 0; i < 8; i++) cube.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1]);
+    dode = cube.slice();
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (s) {
+      dode.push([0, s[0] * IPHI, s[1] * PHI], [s[0] * IPHI, s[1] * PHI, 0], [s[0] * PHI, 0, s[1] * IPHI]);
+    });
+    return [
+      make([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]]),                    // 0 tetra
+      make([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]),  // 1 octa
+      make(cube),                                                                  // 2 cube
+      make([[-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0], [0, -1, PHI], [0, 1, PHI],
+            [0, -1, -PHI], [0, 1, -PHI], [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]]), // 3 icosa
+      make(dode),                                                                  // 4 dodeca
+      make([[-1, -1, -1], [-1, 1, 1], [1, -1, 1], [1, 1, -1]])                     // 5 inverted tetra
+    ];
   })();
-  var geoA = new Float32Array(42 * 3), geoB = new Float32Array(42 * 3);
+  var DUAL = [5, 2, 1, 4, 3];                                     // outer shape -> inner solid
+  var MAXE = 30;                                                  // most edges (icosa, dodeca)
+  var inA = new Float32Array(MAXE * 2 * 3), inB = new Float32Array(MAXE * 2 * 3);
+  var innerCur = DUAL[2], innerPrev = DUAL[2];
 
   function fract(x) { return x - Math.floor(x); }
   function hash13(x, y, z) {
@@ -273,30 +298,38 @@
     return [x + sa * cx + (1 - ca) * ccx, y + sa * cy + (1 - ca) * ccy, z + sa * cz + (1 - ca) * ccz];
   }
 
-  function buildMesh(out, cam, R, amp, t, extraYaw) {
+  // writes the solid's edges (pairs of view-space endpoints) into out; returns the edge count
+  function buildMesh(out, solid, cam, R, amp, t, extraYaw) {
     var tl = S.coreTilt;
     var ax = [0.75 * Math.sin(tl), 1.0, 0.75 * Math.cos(tl * 0.71 + 1.3)];
     var la = Math.hypot(ax[0], ax[1], ax[2]); ax = [ax[0] / la, ax[1] / la, ax[2] / la];
     var ca = Math.cos(S.coreSpin), sa = Math.sin(S.coreSpin);
     var f = S.inFreqF, ph = S.warpPhase * 0.6, amt = S.inAmtF;
-    for (var i = 0; i < 42; i++) {
-      var d = DIRS[i];
+    var V = solid.v, E = solid.e, pv = [], i;
+    for (i = 0; i < V.length; i++) {
+      var d = V[i];
       var nz = noise3(d[0] * f + 1.7, d[1] * f + 4.1, d[2] * f + ph)
              + 0.5 * noise3(d[0] * f * 2.1 + 8.3, d[1] * f * 2.1 + 2.2, d[2] * f * 2.1 - ph * 1.3) - 0.75;
       var r = R * (1 + amp * Math.sin(7 * (d[0] + 1.3 * d[1] + 0.7 * d[2]) - t * 4)) * (1 + 1.6 * amt * nz);
       var w = rotate([d[0] * r, d[1] * r, d[2] * r], ax, ca, sa, extraYaw);
       var vx = w[0] - cam.ro[0], vy = w[1] - cam.ro[1], vz = w[2] - cam.ro[2];
-      out[i * 3]     = vx * cam.rt[0] + vy * cam.rt[1] + vz * cam.rt[2];
-      out[i * 3 + 1] = vx * cam.up[0] + vy * cam.up[1] + vz * cam.up[2];
-      out[i * 3 + 2] = vx * cam.fw[0] + vy * cam.fw[1] + vz * cam.fw[2];
+      pv.push([vx * cam.rt[0] + vy * cam.rt[1] + vz * cam.rt[2],
+               vx * cam.up[0] + vy * cam.up[1] + vz * cam.up[2],
+               vx * cam.fw[0] + vy * cam.fw[1] + vz * cam.fw[2]]);
     }
+    for (i = 0; i < E.length; i++) {
+      var a = pv[E[i][0]], b = pv[E[i][1]], o = i * 6;
+      out[o] = a[0]; out[o + 1] = a[1]; out[o + 2] = a[2];
+      out[o + 3] = b[0]; out[o + 4] = b[1]; out[o + 5] = b[2];
+    }
+    return E.length;
   }
 
   // ---------------------------------------------------------------- GL
   var prog, U = {}, running = false, visible = true, inView = true;
   var scale = 0.6, maxScale = 0.85, minScale = 0.35;
   var samples = [], startT = performance.now(), prevT = startT, lastRender = 0;
-  var introT = Infinity, INTRO_MS = 2800;
+  var introT = Infinity, INTRO_MS = 1400;
 
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 1);          // never above 1 device pixel
@@ -346,13 +379,15 @@
     var camDist = 3.6 * Math.max(1, 0.9 * canvas.clientHeight / Math.max(canvas.clientWidth, 1));
     // intro: the solid arrives from the depth (ease-out over INTRO_MS)
     var k = clamp01((now - introT) / INTRO_MS), ease = 1 - Math.pow(1 - k, 3);
-    camDist *= 1 + 9 * (1 - ease);
+    camDist *= 1 + 6 * (1 - ease);
     var cam = camera(camDist);
     var gCs = 0.10 * size * (1 + 0.15 * (0.1 + Math.min(bass, 1.2)));
     var iR = gCs * 1.6, iA = 2 * (0.004 + 0.028 * Math.min(high, 1));
     var echo = hit, iR2 = iR * (1 + 0.6 * (1 - echo));
-    buildMesh(geoA, cam, iR, iA, t, 0);
-    if (echo > 0.02) buildMesh(geoB, cam, iR2, iA * 0.5, t, 0.3 * (1 - echo));
+    // the new inner solid grows in over 0.5 s after each click; the previous one expands and fades
+    var g = clamp01((now - S.lastHit) / 500), grow = 0.25 + 0.75 * (1 - Math.pow(1 - g, 3));
+    var nA = buildMesh(inA, SOLIDS[innerCur], cam, iR * grow, iA, t, 0), nB = 0;
+    if (echo > 0.02) nB = buildMesh(inB, SOLIDS[innerPrev], cam, iR2, iA * 0.5, t, 0.3 * (1 - echo));
 
     setU('uRes', canvas.width, canvas.height);
     setU('uTime', t);
@@ -378,8 +413,9 @@
     setU('uEchoPulse', hit);
     setU('uCageEcho', echo);
     setU('uCore', iR, iR2);
-    gl.uniform3fv(loc('uGeoA[0]') || loc('uGeoA'), geoA);
-    if (echo > 0.02) gl.uniform3fv(loc('uGeoB[0]') || loc('uGeoB'), geoB);
+    gl.uniform3fv(loc('uInA[0]') || loc('uInA'), inA);
+    if (loc('uInN') !== null) gl.uniform2i(loc('uInN'), nA, nB);
+    if (nB) gl.uniform3fv(loc('uInB[0]') || loc('uInB'), inB);
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
