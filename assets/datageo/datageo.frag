@@ -1,12 +1,14 @@
 #version 300 es
 // ---------------------------------------------------------------------------------------
 // DataGEO  ·  VertexZenit:DigitalNode
-// (c) 2026 José Antonio Vertedor Romero  ·  https://vertexzenit-digitalnode.github.io
+// (c) 2026 José Antonio Vertedor-Romero  ·  https://vertexzenit-digitalnode.github.io
+// Developers: José Antonio Vertedor-Romero (concept, design, original TouchDesigner code)
+//             Claude Code, Anthropic (co-developer: code and WebGL port)
 // Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) - free to download,
 // use and adapt with attribution.
 //
 // Polyhedral glass (tetra / octa / cube / icosa / dodeca) with a raymarched volume haze,
-// delayed wireframe echo shells and a geodesic inner mesh. Original code by the author,
+// delayed wireframe echo shells and a geodesic inner mesh. Original code by the developers,
 // loosely inspired by the idea of a plasma globe. Written as a GLSL TOP for TouchDesigner,
 // where the uniforms are driven by audio analysis; this WebGL2 version is driven by the
 // pointer (see datageo.js).

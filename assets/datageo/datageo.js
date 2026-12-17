@@ -1,6 +1,7 @@
 /*
  * DataGEO · VertexZenit:DigitalNode
- * (c) 2026 José Antonio Vertedor Romero · CC BY 4.0
+ * (c) 2026 José Antonio Vertedor-Romero · CC BY 4.0
+ * Developers: José Antonio Vertedor-Romero, with Claude Code (Anthropic) as co-developer
  *
  * WebGL2 host for datageo.frag. In TouchDesigner the uniforms are driven by audio
  * analysis (level, bass, mid, high, hits). Here the same chain is fed by the pointer:
@@ -412,6 +413,10 @@
     setU('uEchoGain', 0.6, 0.22, 0.0, 0.0);
     setU('uEchoPulse', hit);
     setU('uCageEcho', echo);
+    // generic inputs for the other shaders of the rotation (see assets/shaders/README.md)
+    setU('uLevel', clamp01(S.level));
+    setU('uBass', clamp01(bass));
+    setU('uHigh', clamp01(high));
     setU('uCore', iR, iR2);
     gl.uniform3fv(loc('uInA[0]') || loc('uInA'), inA);
     if (loc('uInN') !== null) gl.uniform2i(loc('uInN'), nA, nB);
@@ -450,7 +455,55 @@
     setRunning(true);
   }
 
-  fetch(SHADER_URL)
+  // Shader rotation: data-manifest lists the shaders hosted on the site; each visit draws one
+  // at random (never the same as the last visit when there are several). ?shader=<id> forces
+  // one, to preview a new shader before it is published. Any failure falls back to DataGEO.
+  var credit = document.querySelector('.datageo-credit');
+  function setCredit(entry, url) {
+    if (!credit) return;
+    credit.textContent = '';
+    credit.appendChild(document.createTextNode(entry.title + (entry.hint ? ' · ' + entry.hint : '') + ' · '));
+    var a = document.createElement('a');
+    a.href = url.split('?')[0]; a.setAttribute('download', ''); a.textContent = 'download shader';
+    credit.appendChild(a);
+  }
+  function pick(list) {
+    var forced = (location.search.match(/[?&]shader=([\w-]+)/) || [])[1];
+    if (forced) { for (var i = 0; i < list.length; i++) if (list[i].id === forced) return list[i]; }
+    var live = list.filter(function (e) { return !e.draft; });
+    if (!live.length) return null;
+    var last = null; try { last = localStorage.getItem('vz-shader'); } catch (e) { /* private mode */ }
+    var pool = live.length > 1 ? live.filter(function (e) { return e.id !== last; }) : live;
+    var entry = pool[Math.floor(Math.random() * pool.length)];
+    try { localStorage.setItem('vz-shader', entry.id); } catch (e) { /* private mode */ }
+    return entry;
+  }
+
+  var FALLBACK_URL = SHADER_URL;
+  var MANIFEST = canvas.getAttribute('data-manifest');
+  var chosen = MANIFEST
+    ? fetch(MANIFEST).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (list) {
+          var e = pick(list || []);
+          if (!e) return FALLBACK_URL;
+          var url = new URL(e.file, new URL(MANIFEST, location.href)).href;
+          setCredit(e, url);
+          return url;
+        })
+        .catch(function () { return FALLBACK_URL; })
+    : Promise.resolve(FALLBACK_URL);
+
+  chosen.then(function (url) { load(url, true); });
+
+  function load(url, canRetry) {
+  var retry = function (err) {
+    if (canRetry && url !== FALLBACK_URL) {
+      if (window.console) console.warn('Shader failed, back to DataGEO:', (err && err.message) || err);
+      setCredit({ title: 'DataGEO', hint: 'drag to rotate, click' }, FALLBACK_URL);
+      load(FALLBACK_URL, false);
+    } else { fail(err); }
+  };
+  fetch(url)
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
     .then(function (fragSrc) {
       // compile in the background where the browser allows it, so the page never freezes
@@ -464,7 +517,7 @@
 
       function check() {
         if (par && !gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR)) {
-          setTimeout(function () { try { check(); } catch (e) { fail(e); } }, 50);
+          setTimeout(function () { try { check(); } catch (e) { retry(e); } }, 50);
           return;
         }
         if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
@@ -472,7 +525,8 @@
         }
         start();
       }
-      try { check(); } catch (e) { fail(e); }
+      try { check(); } catch (e) { retry(e); }
     })
-    .catch(fail);
+    .catch(retry);
+  }
 })();

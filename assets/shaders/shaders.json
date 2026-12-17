@@ -1,0 +1,17 @@
+[
+  {
+    "id": "datageo",
+    "title": "DataGEO",
+    "hint": "drag to rotate, click",
+    "file": "../datageo/datageo.frag",
+    "date": "2026-12-11"
+  },
+  {
+    "id": "gyroid",
+    "title": "Gyroid",
+    "hint": "drag to rotate, click",
+    "file": "gyroid.frag",
+    "date": "2026-12-17",
+    "draft": true
+  }
+]

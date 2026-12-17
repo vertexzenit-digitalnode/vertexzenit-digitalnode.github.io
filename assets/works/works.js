@@ -279,7 +279,7 @@
       vel = [0, 0];
       if (h >= 0) {
         // mouse: the click opens the work; touch: first tap previews, second tap opens
-        if (e.pointerType === 'mouse' || h === active) { window.location.href = works[h].href; return; }
+        if (e.pointerType === 'mouse' || h === active) { window.open(works[h].href, '_blank', 'noopener'); return; }
         setActive(h, true);
       }
     }
