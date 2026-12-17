@@ -2,8 +2,9 @@
    with a faint dual dodecahedron inside, echoing DataGEO on the home page.
    The numbered index in the HTML is the source of truth and the accessible path;
    this script only draws the solid and keeps solid, index and preview in step.
-   One model for mouse, pen and touch: a click or tap on a node selects it (the preview follows),
-   a second one on the lit node opens the work, in the same tab. Hover only highlights. */
+   Mouse: pointing at a node shows its work in the preview (after a short pause, so passing over a node
+   on the way to the preview does not change it), and a click opens the work. Touch: a tap shows the
+   work, a second tap on the lit node opens it. Works open in the same tab. */
 (function () {
   'use strict';
 
@@ -113,7 +114,7 @@
 
   /* ---- state ---- */
   var W = 0, H = 0, DPR = 1, scale = 1;
-  var active = 0, hover = -1, focusTarget = -1;
+  var active = 0, hover = -1, focusTarget = -1, hoverTimer = 0;
   var vel = [0, 0], dragging = false, moved = 0, last = null, pointerInside = false;
   var proj = [];
   var running = false, visible = true;
@@ -230,7 +231,10 @@
     preview.num.textContent = w.num;
     preview.title.textContent = w.title;
     preview.field.textContent = w.field;
-    if (preview.img.getAttribute('src') !== w.img) { preview.img.src = w.img; preview.img.alt = w.alt; }
+    if (preview.img.getAttribute('src') !== w.img) {
+      preview.img.classList.remove('is-missing');
+      preview.img.src = w.img; preview.img.alt = w.alt;
+    }
     items.forEach(function (a, k) {
       if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
@@ -267,9 +271,11 @@
     }
     if (e.pointerType === 'mouse') {
       var p = local(e), h = pick(p[0], p[1], 20);
-      if (h !== hover) {                       // hover highlights the node; only a click selects it
+      if (h !== hover) {
         hover = h;
         canvas.style.cursor = h >= 0 ? 'pointer' : 'grab';
+        clearTimeout(hoverTimer);
+        if (h >= 0) hoverTimer = setTimeout(function () { if (hover === h) setActive(h, false); }, 90);
         draw();
       }
     }
@@ -281,8 +287,8 @@
       var p = local(e), h = pick(p[0], p[1], e.pointerType === 'mouse' ? 20 : 30);
       vel = [0, 0];
       if (h >= 0) {
-        // the same for mouse and touch: the first click or tap selects, a second one on the lit node opens
-        if (h === active) { window.location.href = works[h].href; return; }
+        // mouse: the click opens the work under the pointer; touch: first tap shows it, a second tap opens
+        if (e.pointerType === 'mouse' || h === active) { window.location.href = works[h].href; return; }
         setActive(h, true);
       }
     }
@@ -304,6 +310,14 @@
   window.addEventListener('resize', resize);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { kick(); });
 
+  // a still that fails to load leaves the frame empty (Raised Ground) instead of a broken-image icon
+  preview.img.addEventListener('error', function () { preview.img.classList.add('is-missing'); });
+
+  var hint = document.querySelector('.vz-head .vz-hint');
+  if (hint) {
+    if (window.matchMedia && window.matchMedia('(hover: none)').matches) hint.textContent = 'Drag to turn · tap a node, tap again to open';
+    hint.hidden = false;
+  }                // the drag hint only makes sense once the solid runs
   stage.classList.add('is-live');
   resize();
   setActive(0, false);

@@ -43,16 +43,21 @@
     .vz-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
                        cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity .6s ease-out; }
     .vz-stage.is-live canvas { opacity: 1; }
+    /* without JavaScript or canvas the stage shows a still of the solid; the index below is the way in */
+    .vz-still { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .vz-stage.is-live .vz-still { display: none; }
 
     .vz-preview { grid-area: preview; display: block; color: #e8ecff; text-decoration: none; max-width: 440px; }
     .vz-preview:hover, .vz-preview:focus { color: #fff; text-decoration: none; }
     .vz-preview figure { margin: 0; aspect-ratio: 770 / 498; overflow: hidden; background: #0b0820;
                          border: 1px solid rgba(255, 140, 240, 0.55); }
     .vz-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .vz-preview img.is-missing { visibility: hidden; }
     .vz-preview .vz-meta { display: flex; align-items: baseline; gap: 12px; margin-top: 20px; }
     .vz-preview .vz-num { font-family: "Roboto Mono", monospace; font-size: 14px; color: #ff8cf0; }
     .vz-preview .vz-title { font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: clamp(24px, 2.3vw, 34px);
-                            line-height: 1.1; margin: 0; color: #fff; letter-spacing: -0.005em; text-transform: none; }
+                            line-height: 1.1; margin: 0; color: #fff; letter-spacing: -0.005em; text-transform: none;
+                            min-height: 2.2em; }   /* room for two lines, so "Open the work" keeps its place */
     .vz-preview .vz-field { font-family: "Roboto Mono", monospace; font-size: 14px; color: #b7bde8; margin: 10px 0 0 0;
                             letter-spacing: 0; }
     .vz-preview .vz-open { display: inline-block; margin-top: 18px; font-family: "Space Grotesk", sans-serif; font-size: 18px;
@@ -91,7 +96,7 @@
                     background: rgba(2, 1, 8, 0.94); border-top: 1px solid rgba(125, 139, 255, 0.3); }
       .vz-preview figure { grid-row: 1 / span 3; width: 88px; }
       .vz-preview .vz-meta { margin-top: 0; gap: 8px; min-width: 0; }
-      .vz-preview .vz-title { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .vz-preview .vz-title { font-size: 19px; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .vz-preview .vz-field { font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .vz-preview .vz-open { margin-top: 4px; font-size: 15px; justify-self: start; }
       .vz-head p { font-size: 17px; }
@@ -136,23 +141,24 @@
   <div class="vz-head">
     <h1>Works</h1>
     <p>Generative sound, image and code. Each node is a work.</p>
-    <p class="vz-hint">Drag to turn · pick a node, pick it again to open</p>
+    <p class="vz-hint" hidden>Drag to turn · point at a node to see it, click to open</p>
   </div>
 
   <div class="vz-stage">
+    <img class="vz-still" src="./assets/works/works-still.svg" alt="" width="600" height="600">
     <canvas role="img" aria-label="A turning wireframe solid with one node for each work; the list below links to every work."></canvas>
   </div>
 
   <a class="vz-preview" href="./Terra.html">
-    <figure><img src="https://img.youtube.com/vi/Axngz2ph9_Q/maxresdefault.jpg" alt="Terra: videomapping en CentroCentro" width="770" height="498"></figure>
+    <figure><img src="./assets/images/Terra/770x498.webp" alt="Terra: videomapping en CentroCentro" width="770" height="498"></figure>
     <div class="vz-meta"><span class="vz-num">01</span><h2 class="vz-title">Terra</h2></div>
     <p class="vz-field" lang="es">Videomapping Audio-reactivo</p>
     <span class="vz-open">Open the work →</span>
   </a>
 
   <ol class="vz-index" aria-label="All works">
-    <li><a href="./Terra.html" data-field="Videomapping Audio-reactivo" data-img="https://img.youtube.com/vi/Axngz2ph9_Q/maxresdefault.jpg" data-alt="Terra: videomapping en CentroCentro"><span class="vz-n">01</span><span class="vz-t">Terra</span></a></li>
-    <li><a href="./Deep_Jondo_Xenocultura.html" data-field="Sistemas Generativos" data-img="https://img.youtube.com/vi/Ss4DzctPSq0/maxresdefault.jpg" data-alt="Still from Deep Jondo: Xenocultura y Apocalipsis"><span class="vz-n">02</span><span class="vz-t">Deep Jondo: Xenocultura</span></a></li>
+    <li><a href="./Terra.html" data-field="Videomapping Audio-reactivo" data-img="./assets/images/Terra/770x498.webp" data-alt="Terra: videomapping en CentroCentro"><span class="vz-n">01</span><span class="vz-t">Terra</span></a></li>
+    <li><a href="./Deep_Jondo_Xenocultura.html" data-field="Sistemas Generativos" data-img="./assets/images/Deep_Jondo_Xenocultura/770x498.webp" data-alt="Still from Deep Jondo: Xenocultura y Apocalipsis"><span class="vz-n">02</span><span class="vz-t">Deep Jondo: Xenocultura</span></a></li>
     <li><a href="./Deep_Jondo.html" data-field="Flamenco + Cultura Rave" data-img="./assets/images/DeepJondo/DeepJondo.webp" data-alt="Deep Jondo"><span class="vz-n">03</span><span class="vz-t">Deep Jondo</span></a></li>
     <li><a href="./PhlamenC0DE.html" data-field="Phlamenco Indisciplinar" data-img="./assets/images/PhlamenC0DE/PhlamenC0DE_Paleolitico.webp" data-alt="PhlamenC0DE"><span class="vz-n">04</span><span class="vz-t">PhlamenC0DE</span></a></li>
     <li><a href="./Radiz.html" data-field="Improvisación Flamenca" data-img="./assets/images/Radiz/Radiz.webp" data-alt="Radiz"><span class="vz-n">05</span><span class="vz-t">Radiz</span></a></li>
@@ -196,7 +202,7 @@
   });
 </script>
 <script type="text/javascript" src="./main.70a66962.js"></script>
-<script src="./assets/works/works.js?v=4"></script>
+<script src="./assets/works/works.js?v=6"></script>
 </body>
 
 </html>
