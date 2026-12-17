@@ -13,3 +13,6 @@ lifeboat.zip
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Claude Code / Impeccable local tooling (not part of the public site)
+.claude/
