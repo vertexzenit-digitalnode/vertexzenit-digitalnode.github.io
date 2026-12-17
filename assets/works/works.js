@@ -1,4 +1,4 @@
-/* Works solid: the 13 works as nodes of a turnable icosahedron (12 vertices + centre),
+/* Works solid: every work is a node of a turnable shell (newest at the centre; 13 works give an icosahedron),
    with a faint dual dodecahedron inside, echoing DataGEO on the home page.
    The numbered index in the HTML is the source of truth and the accessible path;
    this script only draws the solid and keeps solid, index and preview in step. */
@@ -9,7 +9,7 @@
   var canvas = stage && stage.querySelector('canvas');
   var ctx = canvas && canvas.getContext && canvas.getContext('2d');
   var items = Array.prototype.slice.call(document.querySelectorAll('.vz-index a'));
-  if (!ctx || items.length !== 13) return;
+  if (!ctx || items.length < 2) return;
 
   var preview = {
     link: document.querySelector('.vz-preview'),
@@ -42,12 +42,35 @@
     }
     return out;
   }
-  var ico = [];
-  [-1, 1].forEach(function (a) { [-PHI, PHI].forEach(function (b) {
-    ico.push([0, a, b]); ico.push([a, b, 0]); ico.push([b, 0, a]);
-  }); });
-  var icoEdges = edgesByLength(ico, 2);
-  ico = ico.map(function (v) { return norm(v, 1); });
+  // outer shell: one vertex per work after the first (the newest sits at the centre).
+  // 12 works on the shell give an exact icosahedron; any other count spreads the
+  // vertices evenly over the sphere and joins each one to its nearest neighbours.
+  var outerCount = items.length - 1, ico = [], icoEdges;
+  if (outerCount === 12) {
+    [-1, 1].forEach(function (a) { [-PHI, PHI].forEach(function (b) {
+      ico.push([0, a, b]); ico.push([a, b, 0]); ico.push([b, 0, a]);
+    }); });
+    icoEdges = edgesByLength(ico, 2);
+    ico = ico.map(function (v) { return norm(v, 1); });
+  } else {
+    var GA = Math.PI * (3 - Math.sqrt(5));
+    for (var s = 0; s < outerCount; s++) {
+      var y = outerCount === 1 ? 0 : 1 - 2 * (s + 0.5) / outerCount, rr = Math.sqrt(1 - y * y), th = s * GA;
+      ico.push([Math.cos(th) * rr, y, Math.sin(th) * rr]);
+    }
+    var seen = {}; icoEdges = [];
+    var K = Math.min(4, outerCount - 1);
+    ico.forEach(function (v, i) {
+      ico.map(function (w, j) { return [j, Math.hypot(v[0] - w[0], v[1] - w[1], v[2] - w[2])]; })
+        .filter(function (p) { return p[0] !== i; })
+        .sort(function (a, b) { return a[1] - b[1]; })
+        .slice(0, K)
+        .forEach(function (p) {
+          var key = Math.min(i, p[0]) + '-' + Math.max(i, p[0]);
+          if (!seen[key]) { seen[key] = 1; icoEdges.push([i, p[0]]); }
+        });
+    });
+  }
 
   var dod = [], ip = 1 / PHI;
   [-1, 1].forEach(function (x) { [-1, 1].forEach(function (y) { [-1, 1].forEach(function (z) { dod.push([x, y, z]); }); }); });

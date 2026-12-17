@@ -38,8 +38,12 @@
   color: var(--vz-ink);
   text-wrap: balance;
 }
-.section-container h2:not(.h1) { font-size: clamp(24px, 2.4vw, 30px); }
+.section-container h2:not(.h1):not(.h2),
 .section-container h3 { font-size: 22px; margin-top: 1.8em; margin-bottom: 0.5em; }
+/* section headings are plain: the template's bracket bars stay on the page title (h1.h2) only */
+.section-container h2:not(.h1):not(.h2) { display: block; padding: 0; }
+.section-container h2:not(.h1):not(.h2)::before,
+.section-container h2:not(.h1):not(.h2)::after { content: none; }
 .section-container h4 { font-size: 18px; }
 
 /* prose */
@@ -85,6 +89,21 @@
 }
 .section-container .btn { text-transform: none; }
 .section-container figcaption { color: var(--vz-ink-soft); margin-top: 8px; }
+
+/* profile links (About, Contact): one icon per profile, add more <li> as needed */
+.vz-links { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.vz-links li { max-width: none; }
+.vz-links a { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+              color: #000; border-radius: 50%; transition: background-color .15s ease-out; }
+.vz-links a:hover, .vz-links a:focus-visible { background-color: rgba(0, 0, 0, 0.08); }
+.vz-links svg, .vz-links img { width: 24px; height: 24px; flex: none; fill: currentColor; }
+
+/* contact */
+.vz-contact .vz-mail { font-size: clamp(24px, 3vw, 34px); font-weight: 500; line-height: 1.2; margin: 0.6em 0 0.4em; }
+.vz-contact .vz-mail a { color: var(--vz-ink); text-decoration: none; border-bottom: 1px solid currentColor; overflow-wrap: anywhere; }
+.vz-contact .vz-write { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; color: var(--vz-ink); }
+.vz-contact .vz-place { font-family: var(--vz-mono); font-size: 13px; color: var(--vz-ink-soft); }
+.footer-container .vz-foot-mail { margin-left: 0.5em; }
 
 @media (max-width: 767px) {
   .section-container p,
