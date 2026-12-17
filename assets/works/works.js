@@ -1,0 +1,287 @@
+/* Works solid: the 13 works as nodes of a turnable icosahedron (12 vertices + centre),
+   with a faint dual dodecahedron inside, echoing DataGEO on the home page.
+   The numbered index in the HTML is the source of truth and the accessible path;
+   this script only draws the solid and keeps solid, index and preview in step. */
+(function () {
+  'use strict';
+
+  var stage = document.querySelector('.vz-stage');
+  var canvas = stage && stage.querySelector('canvas');
+  var ctx = canvas && canvas.getContext && canvas.getContext('2d');
+  var items = Array.prototype.slice.call(document.querySelectorAll('.vz-index a'));
+  if (!ctx || items.length !== 13) return;
+
+  var preview = {
+    link: document.querySelector('.vz-preview'),
+    img: document.querySelector('.vz-preview img'),
+    num: document.querySelector('.vz-preview .vz-num'),
+    title: document.querySelector('.vz-preview .vz-title'),
+    field: document.querySelector('.vz-preview .vz-field')
+  };
+  var works = items.map(function (a) {
+    return {
+      a: a, href: a.getAttribute('href'),
+      num: a.querySelector('.vz-n').textContent,
+      title: a.querySelector('.vz-t').textContent,
+      field: a.getAttribute('data-field'),
+      img: a.getAttribute('data-img'),
+      alt: a.getAttribute('data-alt') || ''
+    };
+  });
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- geometry ---- */
+  var PHI = (1 + Math.sqrt(5)) / 2;
+  function norm(v, r) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l * r, v[1] / l * r, v[2] / l * r]; }
+  function edgesByLength(vs, len) {
+    var out = [];
+    for (var i = 0; i < vs.length; i++) for (var j = i + 1; j < vs.length; j++) {
+      var d = Math.hypot(vs[i][0] - vs[j][0], vs[i][1] - vs[j][1], vs[i][2] - vs[j][2]);
+      if (Math.abs(d - len) < 1e-3) out.push([i, j]);
+    }
+    return out;
+  }
+  var ico = [];
+  [-1, 1].forEach(function (a) { [-PHI, PHI].forEach(function (b) {
+    ico.push([0, a, b]); ico.push([a, b, 0]); ico.push([b, 0, a]);
+  }); });
+  var icoEdges = edgesByLength(ico, 2);
+  ico = ico.map(function (v) { return norm(v, 1); });
+
+  var dod = [], ip = 1 / PHI;
+  [-1, 1].forEach(function (x) { [-1, 1].forEach(function (y) { [-1, 1].forEach(function (z) { dod.push([x, y, z]); }); }); });
+  [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) {
+    dod.push([0, a * ip, b * PHI]); dod.push([a * ip, b * PHI, 0]); dod.push([a * PHI, 0, b * ip]);
+  }); });
+  var dodEdges = edgesByLength(dod, 2 * ip);
+  dod = dod.map(function (v) { return norm(v, 0.46); });
+
+  // node k (0..12): 0 is the centre (newest work), 1..12 are the icosahedron vertices
+  var nodes = [[0, 0, 0]].concat(ico);
+
+  /* ---- rotation (3x3, row-major) ---- */
+  var R = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  function mul(A, B) {
+    var C = new Array(9);
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++)
+      C[r * 3 + c] = A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c];
+    return C;
+  }
+  function axisAngle(x, y, z, t) {
+    var c = Math.cos(t), s = Math.sin(t), k = 1 - c;
+    return [c + x * x * k, x * y * k - z * s, x * z * k + y * s,
+            y * x * k + z * s, c + y * y * k, y * z * k - x * s,
+            z * x * k - y * s, z * y * k + x * s, c + z * z * k];
+  }
+  function rotate(axis, angle) {
+    var n = Math.hypot(axis[0], axis[1], axis[2]);
+    if (n < 1e-9 || !angle) return;
+    R = mul(axisAngle(axis[0] / n, axis[1] / n, axis[2] / n, angle), R);
+  }
+  function apply(v) {
+    return [R[0] * v[0] + R[1] * v[1] + R[2] * v[2],
+            R[3] * v[0] + R[4] * v[1] + R[5] * v[2],
+            R[6] * v[0] + R[7] * v[1] + R[8] * v[2]];
+  }
+  rotate([1, 0, 0], 0.42); rotate([0, 1, 0], -0.3);
+
+  /* ---- state ---- */
+  var W = 0, H = 0, DPR = 1, scale = 1;
+  var active = 0, hover = -1, focusTarget = -1;
+  var vel = [0, 0], dragging = false, moved = 0, last = null, pointerInside = false;
+  var proj = [];
+  var running = false, visible = true;
+
+  function resize() {
+    var r = stage.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    scale = Math.min(W, H) * 0.39;
+    kick();
+  }
+
+  function project(v) {
+    var p = apply(v), d = 3.6, f = d / (d - p[2]);
+    return { x: W / 2 + p[0] * scale * f, y: H / 2 - p[1] * scale * f, z: p[2], f: f };
+  }
+
+  // plasma ramp: blue (back) to magenta (front), as on DataGEO
+  function plasma(t, a) {
+    var r = Math.round(70 + t * 140), g = Math.round(90 - t * 30), b = Math.round(255 - t * 40);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+
+  function drawEdges(vs, edges, alphaMul, width) {
+    for (var i = 0; i < edges.length; i++) {
+      var a = project(vs[edges[i][0]]), b = project(vs[edges[i][1]]);
+      var z = (a.z + b.z) / 2, t = (z + 1) / 2;
+      ctx.strokeStyle = plasma(t, (0.18 + 0.62 * t) * alphaMul);
+      ctx.lineWidth = width * (0.6 + 0.6 * t);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round';
+
+    // soft glow behind the solid
+    var g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, scale * 1.5);
+    g.addColorStop(0, 'rgba(91,108,255,0.20)');
+    g.addColorStop(0.45, 'rgba(194,75,214,0.07)');
+    g.addColorStop(1, 'rgba(2,1,8,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    drawEdges(dod, dodEdges, 0.45, 1);
+    ctx.globalCompositeOperation = 'lighter';
+    drawEdges(ico, icoEdges, 0.35, 4);
+    ctx.globalCompositeOperation = 'source-over';
+    drawEdges(ico, icoEdges, 1, 1.3);
+
+    // spoke from the centre to the active node
+    proj = nodes.map(project);
+    var sel = hover >= 0 ? hover : active;
+    if (sel > 0) {
+      ctx.strokeStyle = 'rgba(255,140,240,0.55)'; ctx.lineWidth = 1;
+      ctx.setLineDash([3, 5]);
+      ctx.beginPath(); ctx.moveTo(proj[0].x, proj[0].y); ctx.lineTo(proj[sel].x, proj[sel].y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    var order = proj.map(function (p, i) { return i; }).sort(function (a, b) { return proj[a].z - proj[b].z; });
+    var fontPx = W < 420 ? 11 : 13;
+    ctx.font = '300 ' + fontPx + 'px "Roboto Mono", monospace';
+    ctx.textBaseline = 'middle';
+    for (var k = 0; k < order.length; k++) {
+      var i = order[k], p = proj[i], t = (p.z + 1) / 2, on = i === sel;
+      var alpha = i === 0 ? 1 : 0.28 + 0.72 * t;
+      var rad = (on ? 7 : 3.2 + 2.4 * t) * Math.max(1, W / 640);
+      if (on) {
+        ctx.fillStyle = 'rgba(255,140,240,0.18)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, rad * 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = on ? '#ff8cf0' : 'rgba(232,236,255,' + alpha + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = on ? '#ff8cf0' : 'rgba(201,207,245,' + (alpha * 0.9) + ')';
+      var dx = p.x >= W / 2 || i === 0 ? 1 : -1;
+      ctx.textAlign = dx > 0 ? 'left' : 'right';
+      ctx.fillText(works[i].num, p.x + dx * (rad + 7), p.y - (i === 0 ? rad + 9 : 0));
+    }
+  }
+
+  /* ---- motion ---- */
+  var FRONT = norm([0.32, 0.18, 1], 1);
+  function step() {
+    if (!visible) { running = false; return; }
+    var moving = false;
+    if (focusTarget > 0) {
+      var v = norm(apply(nodes[focusTarget]), 1);
+      var ax = [v[1] * FRONT[2] - v[2] * FRONT[1], v[2] * FRONT[0] - v[0] * FRONT[2], v[0] * FRONT[1] - v[1] * FRONT[0]];
+      var ang = Math.acos(Math.max(-1, Math.min(1, v[0] * FRONT[0] + v[1] * FRONT[1] + v[2] * FRONT[2])));
+      if (ang > 0.004) { rotate(ax, reduce ? ang : ang * 0.14); moving = !reduce; }
+      else focusTarget = -1;
+    } else if (!dragging) {
+      if (Math.abs(vel[0]) + Math.abs(vel[1]) > 0.0004) {
+        rotate([0, 1, 0], vel[0]); rotate([1, 0, 0], vel[1]);
+        vel[0] *= 0.94; vel[1] *= 0.94; moving = true;
+      } else if (!reduce && !pointerInside) {
+        rotate([0.18, 1, 0.08], 0.0026); moving = true;
+      }
+    }
+    draw();
+    if (moving || dragging) requestAnimationFrame(step); else running = false;
+  }
+  function kick() { if (!running && visible) { running = true; requestAnimationFrame(step); } }
+
+  /* ---- selection ---- */
+  function setActive(i, fromIndex) {
+    if (i < 0) return;
+    active = i;
+    var w = works[i];
+    preview.link.setAttribute('href', w.href);
+    preview.num.textContent = w.num;
+    preview.title.textContent = w.title;
+    preview.field.textContent = w.field;
+    if (preview.img.getAttribute('src') !== w.img) { preview.img.src = w.img; preview.img.alt = w.alt; }
+    items.forEach(function (a, k) {
+      if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    if (fromIndex) focusTarget = i;
+    kick();
+  }
+
+  function pick(x, y, slop) {
+    var best = -1, bd = slop * slop;
+    for (var i = 0; i < proj.length; i++) {
+      var dx = proj[i].x - x, dy = proj[i].y - y, d = dx * dx + dy * dy - proj[i].z * 40;
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function local(e) { var r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    dragging = true; moved = 0; last = [e.clientX, e.clientY]; vel = [0, 0]; focusTarget = -1;
+    canvas.setPointerCapture(e.pointerId); kick();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (dragging && last) {
+      var dx = e.clientX - last[0], dy = e.clientY - last[1];
+      moved += Math.abs(dx) + Math.abs(dy);
+      last = [e.clientX, e.clientY];
+      var k = 1 / (scale * 1.6);
+      rotate([0, 1, 0], dx * k); rotate([1, 0, 0], dy * k);
+      vel = [dx * k, dy * k];
+      if (moved > 6) { hover = -1; canvas.style.cursor = 'grabbing'; }
+      draw();
+      return;
+    }
+    if (e.pointerType === 'mouse') {
+      var p = local(e), h = pick(p[0], p[1], 20);
+      if (h !== hover) {
+        hover = h;
+        canvas.style.cursor = h >= 0 ? 'pointer' : 'grab';
+        if (h >= 0) setActive(h, false); else draw();
+      }
+    }
+  });
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false; canvas.style.cursor = 'grab';
+    if (moved <= 6) {
+      var p = local(e), h = pick(p[0], p[1], e.pointerType === 'mouse' ? 20 : 30);
+      vel = [0, 0];
+      if (h >= 0) {
+        // mouse: the click opens the work; touch: first tap previews, second tap opens
+        if (e.pointerType === 'mouse' || h === active) { window.location.href = works[h].href; return; }
+        setActive(h, true);
+      }
+    }
+    kick();
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', function () { dragging = false; kick(); });
+  stage.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pointerInside = true; });
+  stage.addEventListener('pointerleave', function () { pointerInside = false; hover = -1; kick(); });
+
+  items.forEach(function (a, i) {
+    a.addEventListener('mouseenter', function () { setActive(i, true); });
+    a.addEventListener('focus', function () { setActive(i, true); });
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) kick(); }).observe(stage);
+  }
+  window.addEventListener('resize', resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { kick(); });
+
+  stage.classList.add('is-live');
+  resize();
+  setActive(0, false);
+
+  // warm the preview images once the page is idle
+  setTimeout(function () { works.forEach(function (w) { var im = new Image(); im.src = w.img; }); }, 1200);
+})();
