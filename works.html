@@ -41,7 +41,7 @@
     .vz-stage { grid-area: stage; position: relative; width: 100%; max-width: min(620px, calc(100vh - 230px));
                 aspect-ratio: 1 / 1; justify-self: center; }
     .vz-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
-                       cursor: grab; touch-action: none; opacity: 0; transition: opacity .6s ease-out; }
+                       cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity .6s ease-out; }
     .vz-stage.is-live canvas { opacity: 1; }
 
     .vz-preview { grid-area: preview; display: block; color: #e8ecff; text-decoration: none; max-width: 440px; }
@@ -81,8 +81,19 @@
       .vz-head p { max-width: 40ch; }
     }
     @media (max-width: 640px) {
-      .vz-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "stage" "preview" "index";
-                 padding: 80px 20px 32px; gap: 20px; }
+      .vz-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "stage" "index" "preview";
+                 padding: 80px 20px 0; gap: 20px; }
+      /* the preview becomes a strip held at the bottom of the screen, in the thumb zone, so a tap on a node
+         always shows its answer; the whole strip opens the work */
+      .vz-preview { position: sticky; bottom: 0; z-index: 5; max-width: none; margin: 0 -20px;
+                    padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+                    display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 14px; align-items: center;
+                    background: rgba(2, 1, 8, 0.94); border-top: 1px solid rgba(125, 139, 255, 0.3); }
+      .vz-preview figure { grid-row: 1 / span 3; width: 88px; }
+      .vz-preview .vz-meta { margin-top: 0; gap: 8px; min-width: 0; }
+      .vz-preview .vz-title { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .vz-preview .vz-field { font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .vz-preview .vz-open { margin-top: 4px; font-size: 15px; justify-self: start; }
       .vz-head p { font-size: 17px; }
       .vz-head .vz-hint { margin-top: 12px; }
       .vz-stage { max-width: 420px; }
@@ -125,14 +136,14 @@
   <div class="vz-head">
     <h1>Works</h1>
     <p>Generative sound, image and code. Each node is a work.</p>
-    <p class="vz-hint">Drag to turn · pick a node</p>
+    <p class="vz-hint">Drag to turn · pick a node, pick it again to open</p>
   </div>
 
   <div class="vz-stage">
     <canvas role="img" aria-label="A turning wireframe solid with one node for each work; the list below links to every work."></canvas>
   </div>
 
-  <a rel="noopener" target="_blank" class="vz-preview" href="./Terra.html">
+  <a class="vz-preview" href="./Terra.html">
     <figure><img src="https://img.youtube.com/vi/Axngz2ph9_Q/maxresdefault.jpg" alt="Terra: videomapping en CentroCentro" width="770" height="498"></figure>
     <div class="vz-meta"><span class="vz-num">01</span><h2 class="vz-title">Terra</h2></div>
     <p class="vz-field" lang="es">Videomapping Audio-reactivo</p>
@@ -140,20 +151,20 @@
   </a>
 
   <ol class="vz-index" aria-label="All works">
-    <li><a rel="noopener" target="_blank" href="./Terra.html" data-field="Videomapping Audio-reactivo" data-img="https://img.youtube.com/vi/Axngz2ph9_Q/maxresdefault.jpg" data-alt="Terra: videomapping en CentroCentro"><span class="vz-n">01</span><span class="vz-t">Terra</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./Deep_Jondo_Xenocultura.html" data-field="Sistemas Generativos" data-img="https://img.youtube.com/vi/Ss4DzctPSq0/maxresdefault.jpg" data-alt="Still from Deep Jondo: Xenocultura y Apocalipsis"><span class="vz-n">02</span><span class="vz-t">Deep Jondo: Xenocultura</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./Deep_Jondo.html" data-field="Flamenco + Cultura Rave" data-img="./assets/images/DeepJondo/DeepJondo.webp" data-alt="Deep Jondo"><span class="vz-n">03</span><span class="vz-t">Deep Jondo</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./PhlamenC0DE.html" data-field="Phlamenco Indisciplinar" data-img="./assets/images/PhlamenC0DE/PhlamenC0DE_Paleolitico.webp" data-alt="PhlamenC0DE"><span class="vz-n">04</span><span class="vz-t">PhlamenC0DE</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./Radiz.html" data-field="Improvisación Flamenca" data-img="./assets/images/Radiz/Radiz.webp" data-alt="Radiz"><span class="vz-n">05</span><span class="vz-t">Radiz</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./GenPD.html" data-field="Prototyping Data" data-img="./assets/images/GEN_PD/Gen_PD.webp" data-alt="GEN~PD"><span class="vz-n">06</span><span class="vz-t">GEN~PD</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./Pero_esto_que_es.html" data-field="Sostenibilidad Crítica" data-img="./assets/images/Pero_esto_que_es/770x498.webp" data-alt="Pero, ¿esto qué es?"><span class="vz-n">07</span><span class="vz-t" lang="es">Pero, ¿esto qué es?</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./Color_Test_Pattern_00.html" data-field="Artefactos Glitch" data-img="./assets/images/Color_Test/770x498.webp" data-alt="Color Test Pattern_00"><span class="vz-n">08</span><span class="vz-t">Color Test Pattern_00</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./Maya.html" data-field="VideoMapping" data-img="./assets/images/Maya/770x498.webp" data-alt="Maya"><span class="vz-n">09</span><span class="vz-t">Maya</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./Espectro_Abierto.html" data-field="Electrónica Impura" data-img="./assets/images/Espectro_Abierto/770x498.webp" data-alt="Espectro Abierto"><span class="vz-n">10</span><span class="vz-t" lang="es">Espectro Abierto</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./Kein_Heim.html" data-field="Creación Audiovisual" data-img="./assets/images/Kein_Heim/770x498.webp" data-alt="Kein Heim"><span class="vz-n">11</span><span class="vz-t">Kein Heim</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./Juego_Rito_Extasis.html" data-field="Apología del Drama" data-img="./assets/images/Juego_Rito/770x498.webp" data-alt="Juego; Rito; Éxtasis"><span class="vz-n">12</span><span class="vz-t" lang="es">Juego; Rito; Éxtasis</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./DIYSIK.html" data-field="Sincretic Artwork" data-img="./assets/images/DIYSIK/770x498.webp" data-alt="DIYSIK"><span class="vz-n">13</span><span class="vz-t">[DIYSIK]</span></a></li>
-    <li><a rel="noopener" target="_blank" href="./Code_Galvez.html" data-field="Patrimonio Cultural" data-img="./assets/images/Code_Galvez/770x498.gif" data-alt="Le Code Gálvez"><span class="vz-n">14</span><span class="vz-t">Le Code Gálvez</span></a></li>
+    <li><a href="./Terra.html" data-field="Videomapping Audio-reactivo" data-img="https://img.youtube.com/vi/Axngz2ph9_Q/maxresdefault.jpg" data-alt="Terra: videomapping en CentroCentro"><span class="vz-n">01</span><span class="vz-t">Terra</span></a></li>
+    <li><a href="./Deep_Jondo_Xenocultura.html" data-field="Sistemas Generativos" data-img="https://img.youtube.com/vi/Ss4DzctPSq0/maxresdefault.jpg" data-alt="Still from Deep Jondo: Xenocultura y Apocalipsis"><span class="vz-n">02</span><span class="vz-t">Deep Jondo: Xenocultura</span></a></li>
+    <li><a href="./Deep_Jondo.html" data-field="Flamenco + Cultura Rave" data-img="./assets/images/DeepJondo/DeepJondo.webp" data-alt="Deep Jondo"><span class="vz-n">03</span><span class="vz-t">Deep Jondo</span></a></li>
+    <li><a href="./PhlamenC0DE.html" data-field="Phlamenco Indisciplinar" data-img="./assets/images/PhlamenC0DE/PhlamenC0DE_Paleolitico.webp" data-alt="PhlamenC0DE"><span class="vz-n">04</span><span class="vz-t">PhlamenC0DE</span></a></li>
+    <li><a href="./Radiz.html" data-field="Improvisación Flamenca" data-img="./assets/images/Radiz/Radiz.webp" data-alt="Radiz"><span class="vz-n">05</span><span class="vz-t">Radiz</span></a></li>
+    <li><a href="./GenPD.html" data-field="Prototyping Data" data-img="./assets/images/GEN_PD/Gen_PD.webp" data-alt="GEN~PD"><span class="vz-n">06</span><span class="vz-t">GEN~PD</span></a></li>
+    <li><a href="./Pero_esto_que_es.html" data-field="Sostenibilidad Crítica" data-img="./assets/images/Pero_esto_que_es/770x498.webp" data-alt="Pero, ¿esto qué es?"><span class="vz-n">07</span><span class="vz-t" lang="es">Pero, ¿esto qué es?</span></a></li>
+    <li><a href="./Color_Test_Pattern_00.html" data-field="Artefactos Glitch" data-img="./assets/images/Color_Test/770x498.webp" data-alt="Color Test Pattern_00"><span class="vz-n">08</span><span class="vz-t">Color Test Pattern_00</span></a></li>
+    <li><a href="./Maya.html" data-field="VideoMapping" data-img="./assets/images/Maya/770x498.webp" data-alt="Maya"><span class="vz-n">09</span><span class="vz-t">Maya</span></a></li>
+    <li><a href="./Espectro_Abierto.html" data-field="Electrónica Impura" data-img="./assets/images/Espectro_Abierto/770x498.webp" data-alt="Espectro Abierto"><span class="vz-n">10</span><span class="vz-t" lang="es">Espectro Abierto</span></a></li>
+    <li><a href="./Kein_Heim.html" data-field="Creación Audiovisual" data-img="./assets/images/Kein_Heim/770x498.webp" data-alt="Kein Heim"><span class="vz-n">11</span><span class="vz-t">Kein Heim</span></a></li>
+    <li><a href="./Juego_Rito_Extasis.html" data-field="Apología del Drama" data-img="./assets/images/Juego_Rito/770x498.webp" data-alt="Juego; Rito; Éxtasis"><span class="vz-n">12</span><span class="vz-t" lang="es">Juego; Rito; Éxtasis</span></a></li>
+    <li><a href="./DIYSIK.html" data-field="Sincretic Artwork" data-img="./assets/images/DIYSIK/770x498.webp" data-alt="DIYSIK"><span class="vz-n">13</span><span class="vz-t">[DIYSIK]</span></a></li>
+    <li><a href="./Code_Galvez.html" data-field="Patrimonio Cultural" data-img="./assets/images/Code_Galvez/770x498.gif" data-alt="Le Code Gálvez"><span class="vz-n">14</span><span class="vz-t">Le Code Gálvez</span></a></li>
   </ol>
 </main>
 
@@ -185,7 +196,7 @@
   });
 </script>
 <script type="text/javascript" src="./main.70a66962.js"></script>
-<script src="./assets/works/works.js?v=3"></script>
+<script src="./assets/works/works.js?v=4"></script>
 </body>
 
 </html>

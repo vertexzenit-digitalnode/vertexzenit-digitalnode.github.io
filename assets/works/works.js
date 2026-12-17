@@ -1,7 +1,9 @@
-/* Works solid: every work is a node of a turnable shell (newest at the centre; 13 works give an icosahedron),
+/* Works solid: every work is a node of a turnable shell (the first work at the centre; 13 works give an icosahedron),
    with a faint dual dodecahedron inside, echoing DataGEO on the home page.
    The numbered index in the HTML is the source of truth and the accessible path;
-   this script only draws the solid and keeps solid, index and preview in step. */
+   this script only draws the solid and keeps solid, index and preview in step.
+   One model for mouse, pen and touch: a click or tap on a node selects it (the preview follows),
+   a second one on the lit node opens the work, in the same tab. Hover only highlights. */
 (function () {
   'use strict';
 
@@ -175,7 +177,7 @@
     }
 
     var order = proj.map(function (p, i) { return i; }).sort(function (a, b) { return proj[a].z - proj[b].z; });
-    var fontPx = W < 420 ? 11 : 13;
+    var fontPx = W < 420 ? 12 : 13;
     ctx.font = '300 ' + fontPx + 'px "Roboto Mono", monospace';
     ctx.textBaseline = 'middle';
     for (var k = 0; k < order.length; k++) {
@@ -248,7 +250,8 @@
 
   canvas.addEventListener('pointerdown', function (e) {
     dragging = true; moved = 0; last = [e.clientX, e.clientY]; vel = [0, 0]; focusTarget = -1;
-    canvas.setPointerCapture(e.pointerId); kick();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+    kick();
   });
   canvas.addEventListener('pointermove', function (e) {
     if (dragging && last) {
@@ -264,10 +267,10 @@
     }
     if (e.pointerType === 'mouse') {
       var p = local(e), h = pick(p[0], p[1], 20);
-      if (h !== hover) {
+      if (h !== hover) {                       // hover highlights the node; only a click selects it
         hover = h;
         canvas.style.cursor = h >= 0 ? 'pointer' : 'grab';
-        if (h >= 0) setActive(h, false); else draw();
+        draw();
       }
     }
   });
@@ -278,8 +281,8 @@
       var p = local(e), h = pick(p[0], p[1], e.pointerType === 'mouse' ? 20 : 30);
       vel = [0, 0];
       if (h >= 0) {
-        // mouse: the click opens the work; touch: first tap previews, second tap opens
-        if (e.pointerType === 'mouse' || h === active) { window.open(works[h].href, '_blank', 'noopener'); return; }
+        // the same for mouse and touch: the first click or tap selects, a second one on the lit node opens
+        if (h === active) { window.location.href = works[h].href; return; }
         setActive(h, true);
       }
     }
