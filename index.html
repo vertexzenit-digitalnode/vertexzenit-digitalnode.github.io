@@ -18,14 +18,20 @@
   <title>VertexZenit:DigitalNode</title>  
 
 <link href="./main.3f6952e4.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500&display=swap" rel="stylesheet">
 <style>
   /* DataGEO: interactive WebGL background of the hero */
-  .hero-full-container { position: relative; overflow: hidden; }
+  /* the home page is one fixed screen: no page scroll, so on phones the browser bar
+     does not show and hide while the shape is dragged */
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .hero-full-container { position: relative; overflow: hidden; height: 100vh; height: 100dvh; }
   #datageo {
     position: absolute; inset: 0; width: 100%; height: 100%;
     display: block; opacity: 0; transition: opacity 1.2s ease;
     image-rendering: auto; z-index: 0;
-    cursor: grab; touch-action: pan-y;
+    cursor: grab; touch-action: none;
   }
   #datageo.is-dragging { cursor: grabbing; }
   #datageo.is-running { opacity: 1; }
@@ -37,6 +43,21 @@
   }
   .datageo-credit a { color: rgba(255, 255, 255, 0.7); text-decoration: underline; }
   .datageo-credit a:hover { color: #fff; }
+  /* hero title: lighter, modern type for the research lines */
+  .hero-full-container h1 {
+    font-family: "Space Grotesk", "Roboto Mono", Helvetica, Arial, sans-serif;
+    font-weight: 500; font-size: clamp(34px, 5.2vw, 60px); line-height: 1.12;
+    letter-spacing: -0.01em;
+    min-height: 3.36em;               /* room for "VZ:DN" + two lines, so long lines never shift it */
+  }
+  @media (max-width: 600px) {
+    .hero-full-container .col-xs-8 { width: 100%; }
+    .hero-full-container h1 { font-size: 30px; }
+  }
+  .hero-full-container h1 #typed,
+  .hero-full-container h1 .typed-cursor {
+    font-weight: 300; color: rgba(255, 255, 255, 0.82);
+  }
   @media (max-width: 600px) {
     .datageo-credit { left: 16px; right: 16px; bottom: 14px; text-align: center; font-size: 10px; }
   }
@@ -74,8 +95,8 @@
   </nav>
 </header>
 <!-- Add your site or app content here -->
-  <div class="hero-full-container background-image-container white-text-container" style="background-image: url('./assets/images/Portada.webp')">
-    <canvas id="datageo" data-shader="./assets/datageo/datageo.frag" aria-hidden="true"></canvas>
+  <div class="hero-full-container white-text-container" style="background-color: #000">
+    <canvas id="datageo" data-shader="./assets/datageo/datageo.frag?v=3" aria-hidden="true"></canvas>
     <p class="datageo-credit">DataGEO · drag to rotate, click ·
       <a href="./assets/datageo/datageo.frag" download>download shader</a></p>
     <div class="container">
@@ -85,15 +106,18 @@
             <div class="text-content">
               <h1>VZ:DN<br>
                 <span id="typed-strings">
-                  <span>Art</span>
-                  <span>Research</span>
-                  <span>Creative</span>
-                  <span>Coding</span>
-                  <span>Sound</span>
-                  <span>Design</span>
-                  <span>Electronic</span>
-                  <span>Music</span>
-                  <span>Glitch</span>
+                  <span>Art Research</span>
+                  <span>Creative Coding</span>
+                  <span>Computational Creativity</span>
+                  <span>Generative Systems</span>
+                  <span>Data Sonification</span>
+                  <span>Algorithmic Aesthetics</span>
+                  <span>Live Coding</span>
+                  <span>Sound Design</span>
+                  <span>Electronic Music</span>
+                  <span>Art-Driven AI</span>
+                  <span>Audiovisual Systems</span>
+                  <span>Glitch Aesthetics</span>
                 </span>
                 <span id="typed"></span>
               </h1>
@@ -107,12 +131,11 @@
 <script>
   document.addEventListener("DOMContentLoaded", function (event) {
      type();
-     movingBackgroundImage();
   });
 </script>
 
 
 <script type="text/javascript" src="./main.70a66962.js"></script>
-<script type="text/javascript" src="./assets/datageo/datageo.js"></script></body>
+<script type="text/javascript" src="./assets/datageo/datageo.js?v=3"></script></body>
 
 </html>

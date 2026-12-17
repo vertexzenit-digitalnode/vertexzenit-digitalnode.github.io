@@ -30,7 +30,7 @@ uniform float uHue;
 uniform float uSize;
 uniform float uShake;
 uniform float uGrain;
-uniform vec2  uCamRot;     // camera orbit: x = yaw, y = pitch (radians)
+uniform vec3  uCamRt, uCamUp, uCamFw;   // camera basis (trackball): right, up, forward
 uniform float uCamDist;    // camera distance
 uniform float uSteps;      // haze volume steps (quality / cost)
 uniform float uShape;      // 0 tetrahedron, 1 octahedron, 2 cube, 3 icosahedron, 4 dodecahedron
@@ -451,11 +451,8 @@ void main()
     gR  = uSize;
     gPolyInv = transpose(rotY(uPolyRot.x) * rotX(uPolyRot.y));
 
-    float cp = cos(uCamRot.y);
-    gRo = uCamDist * vec3(sin(uCamRot.x) * cp, sin(uCamRot.y), cos(uCamRot.x) * cp);
-    gFw = normalize(-gRo);
-    gRt = normalize(cross(gFw, vec3(0.0, 1.0, 0.0)));
-    gUp = cross(gRt, gFw);
+    gFw = uCamFw; gRt = uCamRt; gUp = uCamUp;          // the camera looks at the origin
+    gRo = -gFw * uCamDist;
     vec3 rd = normalize(gFw * FOCAL + gRt * p.x + gUp * p.y);
     vec3 ro = gRo;
 

@@ -4,7 +4,7 @@
  *
  * WebGL2 host for datageo.frag. In TouchDesigner the uniforms are driven by audio
  * analysis (level, bass, mid, high, hits). Here the same chain is fed by the pointer:
- *   - drag                 -> rotate the camera around the solid (with inertia)
+ *   - drag                 -> trackball rotation around the solid on both axes (with inertia)
  *   - pointer speed        -> "level": energy, inner-mesh noise, spin
  *   - click / tap          -> "hit": smooth morph to the next polyhedron, pulse, echo shells,
  *                             45° turn, hue step
@@ -65,7 +65,7 @@
   canvas.addEventListener('pointerdown', function (e) {
     drag.on = true; drag.id = e.pointerId;
     drag.sx = drag.lx = e.clientX; drag.sy = drag.ly = e.clientY;
-    drag.t0 = performance.now(); drag.moved = 0;
+    drag.t0 = drag.lt = performance.now(); drag.moved = 0;
     drag.vYaw = drag.vPitch = 0;
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     canvas.classList.add('is-dragging');
@@ -79,16 +79,22 @@
     var dy = (e.clientY - drag.ly) / Math.max(r.height, 1);
     drag.lx = e.clientX; drag.ly = e.clientY;
     drag.moved += Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6 ? 1 : 0;
-    var dYaw = -dx * 3.2, dPitch = dy * 2.4;
-    drag.yaw += dYaw;
-    drag.pitch = Math.max(-1.1, Math.min(1.1, drag.pitch + dPitch));
-    // velocity for the inertia, in radians per second
-    drag.vYaw = dYaw * 60; drag.vPitch = dPitch * 60;
+    // trackball: horizontal drag turns about the screen's vertical axis, vertical drag about
+    // the screen's horizontal axis, whatever the current orientation (no limit on either)
+    var aX = -dx * 3.2, aY = dy * 2.8;
+    orbit(aX, aY);
+    // velocity for the inertia, in radians per second, from the real time between events
+    var tNow = performance.now(), edt = Math.max((tNow - drag.lt) / 1000, 1 / 120);
+    drag.lt = tNow;
+    var VMAX = 9;
+    drag.vYaw = Math.max(-VMAX, Math.min(VMAX, aX / edt));
+    drag.vPitch = Math.max(-VMAX, Math.min(VMAX, aY / edt));
   });
   function endDrag(e) {
     if (!drag.on || (e && e.pointerId !== drag.id)) return;
     var quick = performance.now() - drag.t0 < 350;
     if (drag.moved === 0 && quick) triggerHit(1.0);             // a click, not a drag
+    if (performance.now() - drag.lt > 90) drag.vYaw = drag.vPitch = 0;  // held still: no throw
     drag.on = false; drag.id = null;
     canvas.classList.remove('is-dragging');
   }
@@ -105,8 +111,7 @@
     echoA: [2, 0], echoB: [2, 0],
     spinRate: -0.35, tiltRate: 0.22, coreSpin: 0, coreTilt: 0,
     warpPhase: 0,
-    inAmt: 0.04, inFreq: 1.1, inAmtF: 0.04, inFreqF: 1.1,
-    camYaw: 0, camPitch: 0.22
+    inAmt: 0.04, inFreq: 1.1, inAmtF: 0.04, inFreqF: 1.1
   };
   var HUE_BASE = 2.75;    // green, as in the TouchDesigner version
 
@@ -131,11 +136,9 @@
 
     // drag inertia
     if (!drag.on) {
-      drag.yaw += drag.vYaw * dt;
-      drag.pitch = Math.max(-1.1, Math.min(1.1, drag.pitch + drag.vPitch * dt));
+      orbit(drag.vYaw * dt, drag.vPitch * dt);
       var damp = Math.exp(-dt / 0.45);
       drag.vYaw *= damp; drag.vPitch *= damp;
-      drag.pitch *= Math.exp(-dt / 6.0);                          // drifts back to the default view
     }
 
     var idle = (now - ptr.lastMove) / 1000;
@@ -175,16 +178,46 @@
     S.coreSpin += S.spinRate * dt;
     S.coreTilt += S.tiltRate * dt;
 
-    S.warpPhase += (0.15 + 1.5 * S.level) * dt;
+    var dWarp = (0.15 + 1.5 * S.level) * dt;
+    S.warpPhase += dWarp;
+    rotBasis([0, 1, 0], dWarp * 0.2);                             // slow autonomous orbit about world Y
 
     S.inAmt  = lag(S.inAmt, 0.04 + 0.22 * S.level + 0.25 * S.hitEnv, 0.35, 1.0, dt);
     S.inFreq = lag(S.inFreq, 1.1 + 1.0 * Math.min(S.bass, 1.2), 0.35, 1.0, dt);
     S.inAmtF = lag(S.inAmtF, S.inAmt, 0.2, 0.2, dt);
     S.inFreqF = lag(S.inFreqF, S.inFreq, 0.2, 0.2, dt);
 
-    // camera: slow orbit plus the drag rotation
-    S.camYaw = S.warpPhase * 0.2 + drag.yaw;
-    S.camPitch = 0.22 + drag.pitch;
+  }
+
+  // ---------------------------------------------------------------- camera (trackball)
+  // orthonormal basis: CR = right, CU = up, CF = forward (camera looks at the origin)
+  var CR, CU, CF;
+  (function () {
+    var p = 0.22, cp = Math.cos(p);                                // start: yaw 0, pitch 0.22
+    var ro = [0, Math.sin(p), cp];
+    CF = [-ro[0], -ro[1], -ro[2]];
+    CR = [1, 0, 0];
+    CU = cross(CR, CF);
+  })();
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function norm(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function rodrigues(v, k, ang) {
+    var c = Math.cos(ang), s = Math.sin(ang), kv = cross(k, v);
+    var d = (k[0] * v[0] + k[1] * v[1] + k[2] * v[2]) * (1 - c);
+    return [v[0] * c + kv[0] * s + k[0] * d, v[1] * c + kv[1] * s + k[1] * d, v[2] * c + kv[2] * s + k[2] * d];
+  }
+  // turn the whole camera rig about axis k (through the origin)
+  function rotBasis(k, ang) {
+    if (!ang) return;
+    CR = rodrigues(CR, k, ang); CU = rodrigues(CU, k, ang); CF = rodrigues(CF, k, ang);
+    // re-orthonormalise to stop rounding drift
+    CF = norm(CF); CR = norm(cross(CF, CU)); CU = cross(CR, CF);
+  }
+  // aX: about the screen's vertical axis; aY: about the screen's horizontal axis
+  function orbit(aX, aY) {
+    var u = CU.slice(), r = CR.slice();
+    rotBasis(u, aX);
+    rotBasis(r, -aY);
   }
 
   // ---------------------------------------------------------------- inner mesh on the CPU
@@ -223,16 +256,9 @@
                m(hash13(ix, iy + 1, iz + 1), hash13(ix + 1, iy + 1, iz + 1), fx), fy), fz);
   }
 
-  // camera basis, same as the shader
-  function camera(yaw, pitch, dist) {
-    var cp = Math.cos(pitch);
-    var ro = [dist * Math.sin(yaw) * cp, dist * Math.sin(pitch), dist * Math.cos(yaw) * cp];
-    var l = Math.hypot(ro[0], ro[1], ro[2]);
-    var fw = [-ro[0] / l, -ro[1] / l, -ro[2] / l];
-    var rt = [-fw[2], 0, fw[0]];                                  // cross(fw, (0,1,0))
-    var lr = Math.hypot(rt[0], rt[2]); rt[0] /= lr; rt[2] /= lr;
-    var up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]];
-    return { ro: ro, fw: fw, rt: rt, up: up };
+  // camera from the trackball basis, same as the shader
+  function camera(dist) {
+    return { ro: [-CF[0] * dist, -CF[1] * dist, -CF[2] * dist], fw: CF, rt: CR, up: CU };
   }
 
   // Rodrigues rotation about axis ax by angle a, then an optional extra yaw (applied first)
@@ -270,6 +296,7 @@
   var prog, U = {}, running = false, visible = true, inView = true;
   var scale = 0.6, maxScale = 0.85, minScale = 0.35;
   var samples = [], startT = performance.now(), prevT = startT, lastRender = 0;
+  var introT = Infinity, INTRO_MS = 2800;
 
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 1);          // never above 1 device pixel
@@ -317,7 +344,10 @@
     var size = 1 + 0.03 * hit;
     // portrait screens (phones): move the camera back so the solid fits the narrow width
     var camDist = 3.6 * Math.max(1, 0.9 * canvas.clientHeight / Math.max(canvas.clientWidth, 1));
-    var cam = camera(S.camYaw, S.camPitch, camDist);
+    // intro: the solid arrives from the depth (ease-out over INTRO_MS)
+    var k = clamp01((now - introT) / INTRO_MS), ease = 1 - Math.pow(1 - k, 3);
+    camDist *= 1 + 9 * (1 - ease);
+    var cam = camera(camDist);
     var gCs = 0.10 * size * (1 + 0.15 * (0.1 + Math.min(bass, 1.2)));
     var iR = gCs * 1.6, iA = 2 * (0.004 + 0.028 * Math.min(high, 1));
     var echo = hit, iR2 = iR * (1 + 0.6 * (1 - echo));
@@ -331,7 +361,9 @@
     setU('uSize', size);
     setU('uShake', 0.15 + 0.8 * hit);
     setU('uGrain', 0.03);
-    setU('uCamRot', S.camYaw, S.camPitch);
+    setU('uCamRt', CR[0], CR[1], CR[2]);
+    setU('uCamUp', CU[0], CU[1], CU[2]);
+    setU('uCamFw', CF[0], CF[1], CF[2]);
     setU('uCamDist', camDist);
     setU('uSteps', scale < 0.5 ? 8 : 12);
     setU('uShape', S.shapeF);
@@ -377,6 +409,7 @@
       new IntersectionObserver(function (entries) { inView = entries[0].isIntersecting; setRunning(true); })
         .observe(canvas);
     }
+    introT = performance.now();
     canvas.classList.add('is-running');
     setRunning(true);
   }
