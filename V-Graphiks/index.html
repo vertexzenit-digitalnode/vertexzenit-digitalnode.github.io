@@ -155,6 +155,9 @@
     @media (prefers-reduced-motion: reduce) { .vg-js .vg-row, .vg-js .vg-cells, .vg-js .vg-cell img, .vg-open img { transition: none; } .vg-open.is-changing img { filter: none; } }
   </style>
   <script>if (window.HTMLDialogElement && window.ResizeObserver) document.documentElement.classList.add('vg-js');</script>
+<style>html { background: #020108; } html.fx-hide body { opacity: 0 !important; }</style>
+<script>/* arriving from a tab: wait for the points (assets/fx/fx.js), 3 s at most */
+(function (d) { try { if (sessionStorage.getItem('vz-fx-in')) { d.classList.add('fx-hide'); setTimeout(function () { d.classList.remove('fx-hide'); }, 3000); } } catch (e) {} })(document.documentElement);</script>
 </head>
 
 <body class="vz-vg">
@@ -340,6 +343,7 @@
 
 <script type="text/javascript" src="../main.70a66962.js"></script>
 <script src="./res/vz-viewer.js?v=2"></script>
+<script src="../assets/fx/fx.js?v=1"></script>
 </body>
 
 </html>

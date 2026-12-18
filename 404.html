@@ -36,6 +36,9 @@
       .e-main p { font-size: 17px; }
     }
   </style>
+<style>html { background: #020108; } html.fx-hide body { opacity: 0 !important; }</style>
+<script>/* arriving from a tab: wait for the points (assets/fx/fx.js), 3 s at most */
+(function (d) { try { if (sessionStorage.getItem('vz-fx-in')) { d.classList.add('fx-hide'); setTimeout(function () { d.classList.remove('fx-hide'); }, 3000); } } catch (e) {} })(document.documentElement);</script>
 </head>
 
 <body class="vz-404">
@@ -83,6 +86,7 @@
   <div class="container"><p style="letter-spacing:0;font-size:13px">© VertexZenit:DigitalNode</p></div>
 </footer>
 <script type="text/javascript" src="/main.70a66962.js"></script>
+<script src="/assets/fx/fx.js?v=1"></script>
 </body>
 
 </html>
