@@ -4,8 +4,8 @@
 // (c) 2026 José Antonio Vertedor-Romero  ·  https://vertexzenit-digitalnode.github.io
 // Developers: José Antonio Vertedor-Romero (concept, design, original TouchDesigner code)
 //             Claude Code, Anthropic (co-developer: code and WebGL port)
-// Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) - free to download,
-// use and adapt with attribution.
+// Licence: MIT (https://github.com/vertexzenit-digitalnode/vertexzenit-shaders) - free to use
+// and adapt, keeping this notice.
 //
 // Polyhedral glass (tetra / octa / cube / icosa / dodeca) with a raymarched volume haze,
 // delayed wireframe echo shells and a geodesic inner mesh. Original code by the developers,

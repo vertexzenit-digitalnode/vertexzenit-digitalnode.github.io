@@ -56,5 +56,5 @@ begin the file with the authorship block:
 // <Title>  ·  VertexZenit:DigitalNode
 // (c) <year> José Antonio Vertedor-Romero  ·  https://vertexzenit-digitalnode.github.io
 // Developers: José Antonio Vertedor-Romero, with Claude Code (Anthropic) as co-developer
-// Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+// Licence: MIT (https://github.com/vertexzenit-digitalnode/vertexzenit-shaders)
 ```

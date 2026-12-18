@@ -3,7 +3,7 @@
 // Interval  ·  VertexZenit:DigitalNode
 // (c) 2026 José Antonio Vertedor-Romero  ·  https://vertexzenit-digitalnode.github.io
 // Developers: José Antonio Vertedor-Romero, with Claude Code (Anthropic) as co-developer
-// Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+// Licence: MIT (https://github.com/vertexzenit-digitalnode/vertexzenit-shaders)
 //
 // A solid reduced to evenly spaced hairline slices, front and back, on a black ground.
 // Each click morphs it into the next solid (octahedron, cube, sphere, cylinder, torus,
