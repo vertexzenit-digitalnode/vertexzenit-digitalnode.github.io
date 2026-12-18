@@ -17,7 +17,7 @@
 
   <meta name="google-site-verification" content="UadZf3cbE7ka8v7kAQLS1Zsb1dsBxQBjoJaxTC_Qm2w">
   <title>J. A. Vertedor-Romero · VertexZenit:DigitalNode</title>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://vertexzenit-digitalnode.github.io/#site", "name": "VertexZenit:DigitalNode", "alternateName": ["VZ:DN", "VertexZenit"], "url": "https://vertexzenit-digitalnode.github.io/", "author": {"@id": "https://vertexzenit-digitalnode.github.io/#artist"}}, {"@type": "Person", "@id": "https://vertexzenit-digitalnode.github.io/#artist", "name": "José Antonio Vertedor-Romero", "alternateName": ["J. A. Vertedor-Romero", "José Antonio Vertedor Romero", "José Vertedor", "VertexZenit", "DigitalNode"], "jobTitle": "Media artist-researcher", "url": "https://vertexzenit-digitalnode.github.io/", "email": "mailto:jose.vertedor@urjc.es", "affiliation": {"@type": "CollegeOrUniversity", "name": "Universidad Rey Juan Carlos", "url": "https://www.urjc.es/"}, "knowsAbout": ["Creative coding", "Computational creativity", "Data sonification", "Generative art", "Electronic music", "Glitch aesthetics", "Videomapping"], "sameAs": ["https://orcid.org/0000-0003-3418-9959", "https://portalcientifico.urjc.es/en/ipublic/researcher/7673", "https://isea-archives.siggraph.org/person/jose-antonio-vertedor-romero", "https://linktr.ee/digitalnode", "https://mastodon.social/@digitalnode"]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://vertexzenit-digitalnode.github.io/#site", "name": "VertexZenit:DigitalNode", "alternateName": ["VZ:DN", "VertexZenit"], "url": "https://vertexzenit-digitalnode.github.io/", "author": {"@id": "https://vertexzenit-digitalnode.github.io/#artist"}}, {"@type": "Person", "@id": "https://vertexzenit-digitalnode.github.io/#artist", "name": "José Antonio Vertedor-Romero", "alternateName": ["J. A. Vertedor-Romero", "José Antonio Vertedor Romero", "José Vertedor", "VertexZenit", "DigitalNode"], "jobTitle": "Media artist-researcher", "url": "https://vertexzenit-digitalnode.github.io/", "email": "mailto:jose.vertedor@urjc.es", "affiliation": {"@type": "CollegeOrUniversity", "name": "Universidad Rey Juan Carlos", "url": "https://www.urjc.es/"}, "knowsAbout": ["Creative coding", "Computational creativity", "Data sonification", "Generative art", "Electronic music", "Glitch aesthetics", "Videomapping"], "sameAs": ["https://orcid.org/0000-0003-3418-9959", "https://portalcientifico.urjc.es/en/ipublic/researcher/7673", "https://isea-archives.siggraph.org/person/jose-antonio-vertedor-romero", "https://linktr.ee/digitalnode", "https://mastodon.social/@digitalnode"]}, {"@type": "SoftwareSourceCode", "@id": "https://doi.org/10.5281/zenodo.25393263", "name": "Unstable Forms", "description": "Series of interactive GLSL shaders: DataGEO and Interval.", "url": "https://doi.org/10.5281/zenodo.25393263", "identifier": "https://doi.org/10.5281/zenodo.25393263", "codeRepository": "https://github.com/vertexzenit-digitalnode/unstable-forms", "programmingLanguage": "GLSL", "license": "https://opensource.org/license/mit", "datePublished": "2026-12-18", "author": {"@id": "https://vertexzenit-digitalnode.github.io/#artist"}}]}</script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VertexZenit:DigitalNode">
   <meta property="og:title" content="J. A. Vertedor-Romero · VertexZenit:DigitalNode">
@@ -123,8 +123,8 @@ if (/\/index\.html$/.test(location.pathname)) history.replaceState(null, '', loc
 </header>
 <!-- Add your site or app content here -->
   <div class="hero-full-container white-text-container" style="background-color: #000">
-    <canvas id="datageo" data-shader="./assets/datageo/datageo.frag?v=5" data-manifest="./assets/shaders/shaders.json" aria-hidden="true"></canvas>
-    <p class="datageo-credit">DataGEO · drag to rotate, click ·
+    <canvas id="datageo" data-series="https://doi.org/10.5281/zenodo.25393263" data-shader="./assets/datageo/datageo.frag?v=5" data-manifest="./assets/shaders/shaders.json" aria-hidden="true"></canvas>
+    <p class="datageo-credit">DataGEO · <a rel="noopener" target="_blank" href="https://doi.org/10.5281/zenodo.25393263">Unstable Forms</a> · drag to rotate, click ·
       <a rel="noopener" target="_blank" href="./assets/datageo/datageo.frag" download>download shader</a></p>
     <div class="container">
       <div class="row">
@@ -163,7 +163,7 @@ if (/\/index\.html$/.test(location.pathname)) history.replaceState(null, '', loc
 
 
 <script type="text/javascript" src="./main.70a66962.js"></script>
-<script type="text/javascript" src="./assets/datageo/datageo.js?v=7"></script>
+<script type="text/javascript" src="./assets/datageo/datageo.js?v=8"></script>
 <script src="./assets/fx/fx.js?v=3"></script>
 </body>
 

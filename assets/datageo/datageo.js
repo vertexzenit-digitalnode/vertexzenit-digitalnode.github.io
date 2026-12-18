@@ -462,7 +462,15 @@
   function setCredit(entry, url) {
     if (!credit) return;
     credit.textContent = '';
-    credit.appendChild(document.createTextNode(entry.title + (entry.hint ? ' · ' + entry.hint : '') + ' · '));
+    credit.appendChild(document.createTextNode(entry.title + ' · '));
+    var series = canvas.getAttribute('data-series');   // address of the series, when the page gives one
+    if (series) {
+      var s = document.createElement('a');
+      s.href = series; s.target = '_blank'; s.rel = 'noopener'; s.textContent = 'Unstable Forms';
+      credit.appendChild(s);
+      credit.appendChild(document.createTextNode(' · '));
+    }
+    if (entry.hint) credit.appendChild(document.createTextNode(entry.hint + ' · '));
     var a = document.createElement('a');
     a.href = url.split('?')[0]; a.setAttribute('download', ''); a.textContent = 'download shader';
     credit.appendChild(a);
