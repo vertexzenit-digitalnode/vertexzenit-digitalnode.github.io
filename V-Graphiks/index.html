@@ -125,6 +125,15 @@
     .vg-btn { padding: 0; }
     .vg-btn svg, .vg-pick svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; display: block; }
 
+    /* the collage the page opens with */
+    .vg-paper { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+    .is-collage .vg-paper { opacity: 1; visibility: visible; }
+    .is-collage .vg-open { visibility: hidden; }
+    .vg-again { display: none; flex: none; margin-left: auto; min-height: 44px; padding: 0 16px; background: none; border: 1px solid #ff8cf0; color: #fff; font: 400 14px "Roboto Mono", monospace; letter-spacing: 0; cursor: pointer; }
+    .vg-again:hover { background: rgba(255, 140, 240, 0.14); }
+    .is-collage .vg-again { display: block; }
+    .is-collage .vg-again + .vg-arrows { margin-left: 0; }
+
     /* phones: the series open in a sheet, like All works in Works */
     .vg-pick { justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; width: 100%;
                background: none; border: 1px solid #ff8cf0; color: #fff; font: 400 14px "Roboto Mono", monospace; letter-spacing: 0; cursor: pointer; }
@@ -343,7 +352,7 @@
 </footer>
 
 <script type="text/javascript" src="../main.70a66962.js"></script>
-<script src="./res/vz-viewer.js?v=3"></script>
+<script src="./res/vz-collage.js?v=1"></script><script src="./res/vz-viewer.js?v=4"></script>
 <script src="../assets/fx/fx.js?v=2"></script>
 </body>
 

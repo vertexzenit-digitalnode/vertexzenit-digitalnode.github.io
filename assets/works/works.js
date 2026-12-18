@@ -119,6 +119,7 @@
   var vel = [0, 0], dragging = false, moved = 0, last = null, pointerInside = false;
   var proj = [];
   var running = false, visible = true;
+  var pace = 0, before = 0;   // the idle turn, from 0 (at rest) to 1 (its speed)
 
   function resize() {
     var r = stage.getBoundingClientRect();
@@ -202,9 +203,10 @@
 
   /* ---- motion ---- */
   var FRONT = norm([0.32, 0.18, 1], 1);
-  function step() {
+  function step(now) {
     if (!visible) { running = false; return; }
-    var moving = false;
+    var moving = false, dt = Math.min(0.05, (now - before) / 1000 || 0), hidden = document.documentElement.classList.contains('fx-hide'); before = now;
+    if (dragging || focusTarget > 0 || hidden) pace = 0;   // it sets off again from rest
     if (focusTarget > 0) {
       var v = norm(apply(nodes[focusTarget]), 1);
       var ax = [v[1] * FRONT[2] - v[2] * FRONT[1], v[2] * FRONT[0] - v[0] * FRONT[2], v[0] * FRONT[1] - v[1] * FRONT[0]];
@@ -215,14 +217,17 @@
       if (Math.abs(vel[0]) + Math.abs(vel[1]) > 0.0004) {
         rotate([0, 1, 0], vel[0]); rotate([1, 0, 0], vel[1]);
         vel[0] *= 0.94; vel[1] *= 0.94; moving = true;
-      } else if (!reduce && !pointerInside) {
-        rotate([0.18, 1, 0.08], 0.0026); moving = true;
+      } else if (!reduce) {
+        // it gathers speed over 3 s, and slows down to rest when the mouse comes in
+        pace = pointerInside ? Math.max(0, pace - dt / 0.7) : Math.min(1, pace + (hidden ? 0 : dt / 3));
+        if (pace) rotate([0.18, 1, 0.08], 0.0026 * pace * pace * (3 - 2 * pace));
+        moving = pace > 0 || !pointerInside;
       }
     }
     draw();
     if (moving || dragging) requestAnimationFrame(step); else running = false;
   }
-  function kick() { if (!running && visible) { running = true; requestAnimationFrame(step); } }
+  function kick() { if (!running && visible) { running = true; before = performance.now(); requestAnimationFrame(step); } }
 
   /* ---- selection ---- */
   function setActive(i, fromIndex) {

@@ -1,6 +1,7 @@
 /* V-Graphiks: a menu that unfolds each series and one piece, whole, beside it.
    Arrows or swipe move through all the pieces in order, from one series to the next.
    A click on the piece shows it on the full screen; Esc or the close button returns.
+   Without an address of a piece the page opens with a collage made by chance (vz-collage.js): a cover, gone once a piece is chosen.
    On phones the menu opens in a sheet. The address keeps the piece (#Series/3), so it can be linked.
    A new piece or series only needs its markup in index.html. */
 (function () {
@@ -19,6 +20,45 @@
   var cur = -1, turn = 0, fullTurn = 0, calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   function data(c, k) { return c.getAttribute('data-' + k); }
+
+  /* the collage: fragments of the pieces. Pointing at one names its piece, a press opens it */
+  var sheetOfChance = null, paper = null, again = null, used = 0, over = -1;
+  function caption() {
+    var c = over >= 0 && cells.filter(function (o) { return data(o, 'key') === sheetOfChance.key(over); })[0];
+    name.textContent = c ? data(c, 'title') || data(c, 'series') : 'Collage';
+    count.textContent = c ? (data(c, 'title') ? data(c, 'series') + ' · ' : '') + data(c, 'n') + ' / ' + data(c, 'of') : used ? 'made by chance from ' + used + ' pieces' : 'cutting…';
+  }
+  function point(i) { if (i === over || cur >= 0) return; over = i; sheetOfChance.lift(i); paper.style.cursor = i < 0 ? '' : 'pointer'; caption(); }
+  function shuffle(still) {
+    used = 0; over = -1; caption();
+    sheetOfChance.make(calm.matches).then(function (made) { if (!made || cur >= 0) return; used = made.used.length; caption(); paper.setAttribute('aria-label', 'A collage made by chance from fragments of ' + used + ' of the pieces on this page'); });
+  }
+  function collage(still) {
+    if (cur < 0 && !still) { shuffle(); return; }
+    cur = -1; turn++; main.classList.add('is-collage'); piece.classList.remove('is-changing'); img.removeAttribute('src'); img.removeAttribute('srcset');
+    rows.forEach(function (r) { r.classList.remove('is-here'); }); unfold(null);
+    cells.forEach(function (o) { o.removeAttribute('aria-current'); });
+    $('span', pick).textContent = 'Choose a series'; if (!still) history.replaceState(null, '', location.pathname + location.search);
+    if (!still) { shuffle(); return; }
+    var t0 = Date.now(); caption();
+    (function ready() { if (cur >= 0) return; if (root.classList.contains('fx-hide') && Date.now() - t0 < 3000) setTimeout(ready, 60); else shuffle(); })(); // once the page has come together
+  }
+  function setUpCollage() {
+    paper = document.createElement('canvas'); paper.className = 'vg-paper'; paper.setAttribute('role', 'img'); frame.appendChild(paper);
+    again = document.createElement('button'); again.type = 'button'; again.className = 'vg-again'; again.textContent = 'Shuffle'; again.addEventListener('click', function () { shuffle(); });
+    $('.vg-arrows').parentNode.insertBefore(again, $('.vg-arrows'));
+    sheetOfChance = window.vzCollage(paper, cells.map(function (c) { return { key: data(c, 'key'), src: data(c, 'srcset').split(' ')[0], big: c.getAttribute('href'), words: (data(c, 'series') + ' ' + data(c, 'title')).split(/[^A-Za-zÀ-ÿ]+/).filter(Boolean) }; }));
+    function under(e) { var r = paper.getBoundingClientRect(); return sheetOfChance.at(e.clientX - r.left, e.clientY - r.top); }
+    paper.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') point(under(e)); });
+    paper.addEventListener('pointerleave', function () { point(-1); });
+    paper.addEventListener('click', function (e) {
+      if (swiped) { swiped = false; return; }
+      var i = under(e), k = i >= 0 && sheetOfChance.key(i); if (!k) return;
+      show(cells.findIndex(function (c) { return data(c, 'key') === k; }));
+    });
+    var w = 0, h = 0, late = 0;
+    new ResizeObserver(function () { if (cur >= 0 || (w === paper.clientWidth && h === paper.clientHeight)) return; var was = w; w = paper.clientWidth; h = paper.clientHeight; if (!was) return; clearTimeout(late); late = setTimeout(function () { point(-1); sheetOfChance.redraw(); }, 160); }).observe(frame);
+  }
 
   /* the menu: each series name becomes a button */
   rows.forEach(function (row) {
@@ -42,6 +82,7 @@
 
   /* the piece fills the room there is, in its own proportions */
   function fit() {
+    if (cur < 0) return 0;
     var c = cells[cur], w = +data(c, 'w'), h = +data(c, 'h');
     var k = Math.min(frame.clientWidth / w, frame.clientHeight / h, 1.25);
     if (!(k > 0)) return 0;
@@ -78,9 +119,10 @@
   }
 
   function show(i, still) {
-    var dir = i < cur ? -1 : 1; // before wrapping round, so the last piece leads on to the first
+    var dir = cur >= 0 && i < cur ? -1 : 1; // before wrapping round, so the last piece leads on to the first
     i = (i + cells.length) % cells.length;
     if (i === cur) return;
+    if (cur < 0 && sheetOfChance) { sheetOfChance.stop(); main.classList.remove('is-collage'); }
     cur = i;
     var c = cells[cur], row = c.closest('.vg-row'), mine = ++turn, series = data(c, 'series'), title = data(c, 'title');
     var place = data(c, 'n') + ' / ' + data(c, 'of'), alt = $('img', c).alt;
@@ -148,11 +190,13 @@
 
   /* phones: the menu moves into the sheet while it is open */
   var side = menu.parentNode;
-  pick.addEventListener('click', function () { sheet.appendChild(menu); sheet.showModal(); reveal(rows.filter(function (r) { return r.classList.contains('is-here'); })[0]); });
+  pick.addEventListener('click', function () { sheet.appendChild(menu); sheet.showModal(); var here = rows.filter(function (r) { return r.classList.contains('is-here'); })[0]; if (here) reveal(here); });
   sheet.addEventListener('close', function () { side.appendChild(menu); });
   sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.close(); });
   $('.vg-sheet-top button', sheet).addEventListener('click', function () { sheet.close(); });
   matchMedia('(min-width: 768px)').addEventListener('change', function (e) { if (e.matches && sheet.open) sheet.close(); });
+
+  function turnBy(n) { show(cur < 0 ? (n > 0 ? 0 : cells.length - 1) : cur + n); } // from the collage: the first or the last
 
   cells.forEach(function (c, i) {
     c.addEventListener('click', function (e) {
@@ -161,11 +205,11 @@
       if (sheet.open) sheet.close();
     });
   });
-  all('.vg-arrows button').forEach(function (b) { b.addEventListener('click', function () { show(cur + +data(b, 'step')); }); });
+  all('.vg-arrows button').forEach(function (b) { b.addEventListener('click', function () { turnBy(+data(b, 'step')); }); });
   document.addEventListener('keydown', function (e) {
     if (sheet.open || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); turnBy(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); turnBy(1); }
   });
 
   var sx = null, swiped = false;
@@ -175,7 +219,7 @@
     el.addEventListener('pointerup', function (e) {
       if (sx === null) return;
       var dx = e.clientX - sx; sx = null;
-      if (Math.abs(dx) > 40) { swiped = el === frame; show(cur + (dx < 0 ? 1 : -1)); }
+      if (Math.abs(dx) > 40) { swiped = el === frame; turnBy(dx < 0 ? 1 : -1); }
     });
   });
 
@@ -189,10 +233,11 @@
     }
     return -1;
   }
-  addEventListener('hashchange', function () { var i = fromAddress(); if (i >= 0) show(i); });
+  addEventListener('hashchange', function () { var i = fromAddress(); if (i >= 0) show(i); else if (window.vzCollage && !location.hash) collage(); });
 
   var first = fromAddress();
-  if (first < 0) first = Math.max(0, cells.findIndex(function (c) { return data(c, 'key') === data(main, 'start'); }));
-  show(first, true);
+  if (window.vzCollage) setUpCollage();
+  if (first < 0 && sheetOfChance) collage(true);
+  else show(first < 0 ? Math.max(0, cells.findIndex(function (c) { return data(c, 'key') === data(main, 'start'); })) : first, true);
   new ResizeObserver(function () { var w = fit(); if (w && img.srcset) img.sizes = w + 'px'; }).observe(frame);
 })();

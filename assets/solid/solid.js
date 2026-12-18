@@ -13,7 +13,7 @@
   var still = matchMedia('(prefers-reduced-motion: reduce)');
   var MOUSE = matchMedia('(hover: hover) and (pointer: fine)').matches; // without a mouse a press melts instead of bursting
   var FLOW = MOUSE && !!gl.getExtension('OES_texture_float') && gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) > 0;
-  var N = 64000, FEW = 22000, LAST = MOUSE ? 2.1 : 3; // points, and seconds a change takes
+  var N = 64000, FEW = 22000, LAST = MOUSE ? 4 : 3; // points, and seconds a change takes
 
   var VS = (FLOW ? '#define FLOW\n' : '') + (MOUSE ? '' : '#define POUR\n') + 'attribute vec4 a0, a1; attribute float r; uniform vec2 hit; uniform float t, b, born, px, room, melt, pass; varying float liq; varying vec3 col; varying float al;' +
     'float h(float n){ return fract(sin(n * 91.7) * 4375.5); }' +
@@ -28,10 +28,10 @@
     ' vec3 drop = n * .66 * roll * pow(h(r * 211. + a0.x), .5); drop.y -= .10 + .16 * smoothstep(.2, 0., abs(n.x - .25 * sin(t))) * max(0., -n.y);' +
     ' p.y -= .22 * melted * (1. - melted) * 4. * (.3 + r); p = mix(p, drop, melted); vec3 way = mix(p, q, form); way.xy += .16 * form * (1. - form) * 4. * vec2(sin(q.y * 3. + t * 2.), sin(q.x * 3. - t * 1.7)); p = way;' +
     ' w = smoothstep(0., .5, b - far * .28) * (1. - smoothstep(1.9, 2.95, b - .05 * r)); p += w * form * .07 * (vec3(h(r * 31.), h(r * 59.), h(r * 83.)) - .5);\n#else\n' +
-    ' vec2 from = p.xy - hit; float far = length(from), m = b - far * .14;' +
-    ' float o = 1. - pow(1. - clamp(m / .6, 0., 1.), 4.), form = smoothstep(0., 1., (m - .35 - r * .4) / .95), fly = o * (1. - form);' +
+    ' vec2 from = p.xy - hit; float far = length(from), m = max(0., b - far * .4);' +
+    ' float o = smoothstep(0., 1., m / 1.7), form = smoothstep(0., 1., (m - 1.05 - r * .45) / 1.7), fly = o * (1. - form);' +
     ' vec3 dir = normalize(vec3(from + (vec2(h(r * 77. + a0.x * 9.), h(r * 53. + a0.y * 11.)) - .5) * .9, (h(r * 19. + a0.z * 5.) - .35) * 1.1));' +
-    ' float g = fly * 1.1 * (r - .5); dir.xy = mat2(cos(g), sin(g), -sin(g), cos(g)) * dir.xy;' +
+    ' float g = o * (.9 + .7 * (r - .5)) * (1. - .5 * far); dir.xy = mat2(cos(g), sin(g), -sin(g), cos(g)) * dir.xy;' +
     ' p += dir * o * (.2 + .85 * h(r * 211. + a0.y * 3.)) * mix(1.2, .7, clamp(far, 0., 1.)); p = mix(p, q, form);\n#endif\n' +
     ' float e = clamp(born * 1.5 - r * .5, 0., 1.); e = 1. - pow(1. - e, 4.); p *= mix(1.5 + r, 1., e);' +
     '\n#ifdef FLOW\nif (melt > .5) { vec3 c = carried(p.xy / (1. - min(p.z, 2.) * .22)); w = clamp(c.z, 0., 1.);' +
