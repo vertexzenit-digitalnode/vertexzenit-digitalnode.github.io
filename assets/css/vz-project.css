@@ -18,6 +18,7 @@ body.vz-project { background: #020108; color: #e8ecff; }
               letter-spacing: -0.015em; color: #fff; margin: 14px 0 12px; text-transform: none; overflow-wrap: anywhere; }
 .pj-head h1::before, .pj-head h1::after { content: none; }
 .pj-fields { font-family: "Roboto Mono", monospace; font-size: 14px; line-height: 1.6; letter-spacing: 0; color: #b7bde8; margin: 0; }
+.pj-when { font-family: "Roboto Mono", monospace; font-size: 14px; line-height: 1.7; letter-spacing: 0; color: #8f97c9; margin: 8px 0 0; }
 .pj-quote { font-family: "Space Grotesk", sans-serif; font-weight: 300; font-style: italic; font-size: 19px; line-height: 1.45;
             color: #b7bde8; margin: 0; max-width: 46ch; }
 .pj-lede { font-family: "Space Grotesk", sans-serif; font-weight: 300; font-size: clamp(20px, 2.2vw, 24px); line-height: 1.4;

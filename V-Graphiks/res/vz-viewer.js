@@ -14,7 +14,7 @@
 
   var main = $('.vg-main'), menu = $('.vg-menu'), rows = all('.vg-row', menu), cells = all('.vg-cell', menu);
   var frame = $('.vg-frame'), piece = $('.vg-open'), img = $('img', piece);
-  var name = $('.vg-c-name'), count = $('.vg-c-count');
+  var name = $('.vg-c-name'), count = $('.vg-c-count'), note = $('.vg-c-note');
   var pick = $('.vg-pick'), sheet = $('.vg-sheet');
   var full = $('.vg-viewer'), fullImg = $('.vg-image', full);
   var cur = -1, turn = 0, fullTurn = 0, calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,6 +24,7 @@
   /* the collage: fragments of the pieces. Pointing at one names its piece, a press opens it */
   var sheetOfChance = null, paper = null, again = null, used = 0, over = -1;
   function caption() {
+    note.textContent = '';
     var c = over >= 0 && cells.filter(function (o) { return data(o, 'key') === sheetOfChance.key(over); })[0];
     name.textContent = c ? data(c, 'title') || data(c, 'series') : 'Collage';
     count.textContent = c ? (data(c, 'title') ? data(c, 'series') + ' · ' : '') + data(c, 'n') + ' / ' + data(c, 'of') : used ? 'made by chance from ' + used + ' pieces' : 'cutting…';
@@ -47,7 +48,7 @@
     paper = document.createElement('canvas'); paper.className = 'vg-paper'; paper.setAttribute('role', 'img'); frame.appendChild(paper);
     again = document.createElement('button'); again.type = 'button'; again.className = 'vg-again'; again.textContent = 'Shuffle'; again.addEventListener('click', function () { shuffle(); });
     $('.vg-arrows').parentNode.insertBefore(again, $('.vg-arrows'));
-    sheetOfChance = window.vzCollage(paper, cells.map(function (c) { return { key: data(c, 'key'), src: data(c, 'srcset').split(' ')[0], big: c.getAttribute('href'), words: (data(c, 'series') + ' ' + data(c, 'title')).split(/[^A-Za-zÀ-ÿ]+/).filter(Boolean) }; }));
+    sheetOfChance = window.vzCollage(paper, cells.map(function (c) { return { key: data(c, 'key'), src: data(c, 'srcset').split(' ')[0], big: c.getAttribute('href'), words: (data(c, 'series') + ' ' + data(c, 'title')).split(/[^A-Za-zÀ-ÿ’]+/).filter(Boolean) }; }));
     function under(e) { var r = paper.getBoundingClientRect(); return sheetOfChance.at(e.clientX - r.left, e.clientY - r.top); }
     paper.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') point(under(e)); });
     paper.addEventListener('pointerleave', function () { point(-1); });
@@ -132,6 +133,7 @@
     cells.forEach(function (o) { if (o === c) o.setAttribute('aria-current', 'true'); else o.removeAttribute('aria-current'); });
     name.textContent = title || series;
     count.textContent = (title ? series + ' · ' : '') + place;
+    note.textContent = data(c, 'note') || row.getAttribute('data-note') || '';
     $('span', pick).textContent = 'Series: ' + series;
     piece.setAttribute('aria-label', 'See on the full screen: ' + alt);
     if (!still) history.replaceState(null, '', '#' + data(c, 'key'));
