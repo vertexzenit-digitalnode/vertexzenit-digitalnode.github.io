@@ -112,6 +112,8 @@
                                        gap: 16px 24px; grid-template-columns: 200px minmax(0, 1fr) minmax(240px, 22vw);
                                        grid-template-rows: minmax(0, 1fr); grid-template-areas: "head stage preview"; }
 
+    .vz-works:has(.has-list) .vz-main > .vz-index { display: none; }   /* until works.js moves it to the panel */
+
     /* the index, on demand: a panel over the title, so the solid keeps turning to the title under the pointer */
     .vz-list-open { display: inline-flex; align-items: center; min-height: 44px; margin-top: 24px; padding: 0 16px; box-sizing: border-box;
                     background: transparent; border: 1px solid #ff8cf0; border-radius: 0; color: #fff;
@@ -228,6 +230,18 @@
     <img class="vz-still" src="./assets/works/works-still.svg" alt="" width="600" height="600">
     <canvas role="img" aria-label="A turning wireframe solid with one node for each work; the list below links to every work."></canvas>
   </div>
+  <script>
+    /* take the one-screen layout before the first paint, so nothing moves when works.js starts */
+    (function () {
+      var s = document.querySelector('.vz-stage'), c = s.querySelector('canvas');
+      if (!window.HTMLDialogElement || !c.getContext || !c.getContext('2d')) return;
+      s.classList.add('is-live', 'has-list');
+      var hint = document.querySelector('.vz-hint');
+      if (window.matchMedia('(hover: none)').matches) hint.textContent = 'Drag to turn · tap twice to open';
+      hint.hidden = false;
+      document.querySelector('.vz-list-open').hidden = false;
+    })();
+  </script>
 
   <a class="vz-preview" href="./GenPD.html">
     <figure><img src="./assets/images/GEN_PD/Gen_PD.webp" alt="GEN~PD" width="770" height="498"></figure>
@@ -250,7 +264,7 @@
     <li><a href="./Kein_Heim.html" data-field="Audiovisual creation" data-img="./assets/images/Kein_Heim/770x498.webp" data-alt="Kein Heim"><span class="vz-n">11</span><span class="vz-t">Kein Heim</span></a></li>
     <li><a href="./Juego_Rito_Extasis.html" data-field="Apology of drama" data-img="./assets/images/Juego_Rito/770x498.webp" data-alt="Juego; Rito; Éxtasis"><span class="vz-n">12</span><span class="vz-t" lang="es">Juego; Rito; Éxtasis</span></a></li>
     <li><a href="./DIYSIK.html" data-field="Syncretic artwork" data-img="./assets/images/DIYSIK/770x498.webp" data-alt="DIYSIK"><span class="vz-n">13</span><span class="vz-t">[DIYSIK]</span></a></li>
-    <li><a href="./Code_Galvez.html" data-field="Cultural heritage" data-img="./assets/images/Code_Galvez/770x498.gif" data-alt="Le Code Gálvez"><span class="vz-n">14</span><span class="vz-t">Le Code Gálvez</span></a></li>
+    <li><a href="./Code_Galvez.html" data-field="Cultural heritage" data-img="./assets/images/Code_Galvez/770x498.webp" data-alt="Le Code Gálvez"><span class="vz-n">14</span><span class="vz-t">Le Code Gálvez</span></a></li>
   </ol>
 </main>
 
@@ -270,7 +284,7 @@
   });
 </script>
 <script type="text/javascript" src="./main.70a66962.js"></script>
-<script src="./assets/works/works.js?v=8"></script>
+<script src="./assets/works/works.js?v=8" onerror="document.querySelector('.vz-stage').classList.remove('is-live', 'has-list'); document.querySelector('.vz-hint').hidden = document.querySelector('.vz-list-open').hidden = true;"></script>
 </body>
 
 </html>
