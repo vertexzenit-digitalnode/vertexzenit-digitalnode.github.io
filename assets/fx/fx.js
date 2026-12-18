@@ -1,5 +1,6 @@
-/* Two effects for the whole site, without libraries: a trail of nodes that follows the mouse, and pages
-   that break up in a glitch when a tab of the menu is pressed, a different one each time.
+/* Two effects, without libraries: pages that break up in a glitch when a tab of the menu is pressed, a
+   different one each time, whole on the first change of a visit and brief after that; and, on the home
+   page only, a trail of nodes that follows the mouse.
 
    The page is redrawn on a canvas (text, images, canvases, hairlines) and a shader breaks that picture.
    The next page comes together with the same fault, backwards. All pages share the same dark ground,
@@ -8,7 +9,7 @@
   'use strict';
   var root = document.documentElement;
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var FLAG = 'vz-fx-in';
+  var FLAG = 'vz-fx-in', SEEN = 'vz-fx-seen', OUT = [620, 240], IN = [560, 220]; // ms: the first glitch of the visit, and the next ones
   function show() { root.classList.remove('fx-hide'); }
   if (calm) { show(); return; }
 
@@ -170,11 +171,12 @@
 
   function leave(url, x, y) {
     if (going) return; going = true;
-    var kind = pickKind();
+    var kind = pickKind(), brief = 0;
+    try { brief = sessionStorage.getItem(SEEN) ? 1 : 0; sessionStorage.setItem(SEEN, '1'); } catch (e) { /* private mode */ }
     var pre = document.createElement('link'); pre.rel = 'prefetch'; pre.href = url; document.head.appendChild(pre);
-    var gone = false, go = function () { if (gone) return; gone = true; try { sessionStorage.setItem(FLAG, 'k' + kind); } catch (e) { /* private mode */ } location.href = url; };
+    var gone = false, go = function () { if (gone) return; gone = true; try { sessionStorage.setItem(FLAG, 'k' + kind + brief); } catch (e) { /* private mode */ } location.href = url; };
     setTimeout(go, 1300);                                      // never hold the visitor
-    try { snap(function (c) { if (!breakUp(c, kind, [x, y], false, 620, go)) go(); }); } catch (e) { go(); }
+    try { snap(function (c) { if (!breakUp(c, kind, [x, y], false, OUT[brief], go)) go(); }); } catch (e) { go(); }
   }
   function arrive() {
     var came = ''; try { came = sessionStorage.getItem(FLAG) || ''; sessionStorage.removeItem(FLAG); } catch (e) { /* private mode */ }
@@ -184,10 +186,10 @@
       try {
         snap(function (c) {
           clearTimeout(safe);
-          if (!breakUp(c, +came.slice(1) || 0, [c.W / 2, 0], true, 560, function (cv) { show(); requestAnimationFrame(function () { cv.remove(); }); })) show();
+          if (!breakUp(c, +came.charAt(1) || 0, [c.W / 2, 0], true, IN[+came.charAt(2) || 0], function (cv) { show(); requestAnimationFrame(function () { cv.remove(); }); })) show();
         });
       } catch (e) { show(); }
-    }, 120); });
+    }, came.charAt(2) === '1' ? 40 : 120); });
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('.navbar a[href]');
@@ -202,11 +204,9 @@
   });
   arrive();
 
-  /* ---------- the mouse: nodes joined by lines, like the solid in Works ---------- */
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  /* ---------- the mouse, on the home page only: nodes joined by lines, like the solid in Works ---------- */
+  if (!document.getElementById('datageo') || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   var PINK = '#ff8cf0', LILAC = '#b7bde8', BLUE = '#7d8bff', REACH = 95, GAP = 34;
-  // nothing is drawn over the pieces, nor over the solid in Works, where the nodes are the works themselves
-  var QUIET = '.vg-frame, .vz-stage, .vz-preview figure, .pj-hero, main img, iframe, dialog';
   var cv = document.createElement('canvas'), g = cv.getContext('2d'), D = Math.min(window.devicePixelRatio || 1, 2);
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:9998;pointer-events:none';
@@ -235,7 +235,6 @@
     lx = x; ly = y;
     if (way < GAP || nodes.length > 80) return;
     way = 0;
-    if (el && el.closest(QUIET)) return;
     nodes.push({ x: x, y: y, vx: (Math.random() - .5) * 18, vy: (Math.random() - .5) * 18, life: 1, hot: !!(el && el.closest('a, button')) });
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }, { passive: true });
