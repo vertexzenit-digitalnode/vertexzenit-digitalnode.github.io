@@ -1,4 +1,5 @@
-/* Works solid: every work is a node of a turnable shell (the first work at the centre; 13 works give an icosahedron),
+/* Works solid: every work is a node of a turnable shell (the first work, GEN~PD, at the centre: the rest
+   grow from it; 13 works give an icosahedron),
    with a faint dual dodecahedron inside, echoing DataGEO on the home page.
    The numbered index in the HTML is the source of truth and the accessible path;
    this script only draws the solid and keeps solid, index and preview in step.
@@ -45,7 +46,7 @@
     }
     return out;
   }
-  // outer shell: one vertex per work after the first (the newest sits at the centre).
+  // outer shell: one vertex per work after the first (GEN~PD, the starting point, sits at the centre).
   // 12 works on the shell give an exact icosahedron; any other count spreads the
   // vertices evenly over the sphere and joins each one to its nearest neighbours.
   var outerCount = items.length - 1, ico = [], icoEdges;
@@ -83,7 +84,7 @@
   var dodEdges = edgesByLength(dod, 2 * ip);
   dod = dod.map(function (v) { return norm(v, 0.46); });
 
-  // node k (0..12): 0 is the centre (newest work), 1..12 are the icosahedron vertices
+  // node 0 is the centre (the first work); the others are the vertices of the shell
   var nodes = [[0, 0, 0]].concat(ico);
 
   /* ---- rotation (3x3, row-major) ---- */
@@ -114,7 +115,7 @@
 
   /* ---- state ---- */
   var W = 0, H = 0, DPR = 1, scale = 1;
-  var active = 0, hover = -1, focusTarget = -1, hoverTimer = 0;
+  var active = 0, hover = -1, focusTarget = -1, hoverTimer = 0, tap = null;
   var vel = [0, 0], dragging = false, moved = 0, last = null, pointerInside = false;
   var proj = [];
   var running = false, visible = true;
@@ -124,7 +125,8 @@
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = r.width; H = r.height;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-    scale = Math.min(W, H) * 0.39;
+    // as large as the stage allows: the silhouette is 1.04 radii, plus room for the numbers at the sides
+    scale = Math.max(60, Math.min(W / 2 - 36, H / 2 - 16) / 1.04);
     kick();
   }
 
@@ -286,6 +288,11 @@
     if (moved <= 6) {
       var p = local(e), h = pick(p[0], p[1], e.pointerType === 'mouse' ? 20 : 30);
       vel = [0, 0];
+      // the first tap turns its node to the front, so a quick second tap in the same place still means that node
+      if (e.pointerType !== 'mouse') {
+        if (tap && e.timeStamp - tap.t < 600 && Math.hypot(p[0] - tap.x, p[1] - tap.y) < 30) h = tap.h;
+        tap = h >= 0 ? { t: e.timeStamp, x: p[0], y: p[1], h: h } : null;
+      }
       if (h >= 0) {
         // mouse: the click opens the work under the pointer; touch: first tap shows it, a second tap opens
         if (e.pointerType === 'mouse' || h === active) { window.location.href = works[h].href; return; }
@@ -308,6 +315,7 @@
     new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) kick(); }).observe(stage);
   }
   window.addEventListener('resize', resize);
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);   // the stage also changes when fonts load
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { kick(); });
 
   // a still that fails to load leaves the frame empty (Raised Ground) instead of a broken-image icon
@@ -315,9 +323,26 @@
 
   var hint = document.querySelector('.vz-head .vz-hint');
   if (hint) {
-    if (window.matchMedia && window.matchMedia('(hover: none)').matches) hint.textContent = 'Drag to turn · tap a node, tap again to open';
+    if (window.matchMedia && window.matchMedia('(hover: none)').matches) hint.textContent = 'Drag to turn · tap twice to open';
     hint.hidden = false;
   }                // the drag hint only makes sense once the solid runs
+
+  // the index moves into a panel, opened on demand; pointing at a title turns the solid to its node
+  var openBtn = document.querySelector('.vz-list-open'), index = document.querySelector('.vz-index');
+  var panel = document.createElement('dialog');
+  if (openBtn && panel.showModal) {
+    panel.className = 'vz-list';
+    panel.setAttribute('aria-labelledby', 'vz-list-title');
+    panel.innerHTML = '<div class="vz-list-top"><h2 id="vz-list-title">All works</h2><button type="button">Close</button></div>';
+    panel.appendChild(index);
+    document.body.appendChild(panel);
+    openBtn.hidden = false;
+    openBtn.addEventListener('click', function () { panel.showModal(); items[active].focus(); });
+    panel.querySelector('button').addEventListener('click', function () { panel.close(); });
+    panel.addEventListener('click', function (e) { if (e.target === panel) panel.close(); });   // outside the panel
+    window.addEventListener('pagehide', function () { if (panel.open) panel.close(); });
+    canvas.setAttribute('aria-label', 'A turning wireframe solid with one node for each work; the All works button lists them by name.');
+  }
   stage.classList.add('is-live');
   resize();
   setActive(0, false);

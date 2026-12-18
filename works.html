@@ -41,7 +41,7 @@
     .vz-stage { grid-area: stage; position: relative; width: 100%; max-width: min(620px, calc(100vh - 230px));
                 aspect-ratio: 1 / 1; justify-self: center; }
     .vz-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
-                       cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity .6s ease-out; }
+                       cursor: grab; touch-action: none; opacity: 0; transition: opacity .6s ease-out; }
     .vz-stage.is-live canvas { opacity: 1; }
     /* without JavaScript or canvas the stage shows a still of the solid; the index below is the way in */
     .vz-still { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -70,14 +70,14 @@
     .vz-index a { display: flex; gap: 10px; align-items: baseline; padding: 10px 0; min-height: 44px; box-sizing: border-box;
                   font-family: "Roboto Mono", monospace; font-size: 14px; letter-spacing: 0; color: #b7bde8; text-decoration: none; }
     .vz-index .vz-n { color: #6f78ad; flex: none; }
-    .vz-index a:hover, .vz-index a:focus { color: #fff; text-decoration: none; }
+    .vz-index a:focus { color: #b7bde8; text-decoration: none; }
+    .vz-index a:hover, .vz-index a:focus-visible { color: #fff; text-decoration: none; }
     .vz-index a[aria-current="true"], .vz-index a[aria-current="true"] .vz-n { color: #ff8cf0; }
 
     .vz-works a:focus-visible { outline: 2px solid #ff8cf0; outline-offset: 3px; }
 
     .vz-works .footer-container { background: #020108; color: #8f97c9; border-top: 1px solid rgba(125, 139, 255, 0.2); }
-    .vz-works .footer-container p, .vz-works .footer-container a { letter-spacing: 0; font-size: 13px; }
-    .vz-works .footer-container a { color: #b7bde8; padding-block: 4px; }
+    .vz-works .footer-container p { letter-spacing: 0; font-size: 13px; }
 
     @media (max-width: 991px) {
       .vz-main { grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr);
@@ -103,6 +103,85 @@
       .vz-head .vz-hint { margin-top: 12px; }
       .vz-stage { max-width: 420px; }
       .vz-index { grid-template-columns: 1fr; }
+    }
+
+    /* Once the solid runs, Works is one fixed screen and the nodes are the way in, with the index in a
+       panel behind the "All works" button. Without JavaScript or canvas the index shows in full on the page */
+    .vz-works:has(.is-live) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+    .vz-works:has(.is-live) .vz-main { flex: 1 0 auto; width: 100%; max-width: 1600px; margin: 0 auto; padding: 64px 40px 16px;
+                                       gap: 16px 24px; grid-template-columns: 200px minmax(0, 1fr) minmax(240px, 22vw);
+                                       grid-template-rows: minmax(0, 1fr); grid-template-areas: "head stage preview"; }
+
+    /* the index, on demand: a panel over the title, so the solid keeps turning to the title under the pointer */
+    .vz-list-open { display: inline-flex; align-items: center; min-height: 44px; margin-top: 24px; padding: 0 16px; box-sizing: border-box;
+                    background: transparent; border: 1px solid #ff8cf0; border-radius: 0; color: #fff;
+                    font-family: "Roboto Mono", monospace; font-size: 14px; letter-spacing: 0; }
+    .vz-list-open:hover, .vz-list-open:focus { background: rgba(255, 140, 240, 0.12); }
+    .vz-list-open[hidden] { display: none; }
+    .vz-list { position: fixed; inset: 84px auto auto max(24px, calc(50vw - 776px)); width: 320px; max-width: none; height: fit-content;
+               max-height: calc(100vh - 100px); margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain;
+               background: #0b0820; color: #e8ecff; border: 1px solid rgba(125, 139, 255, 0.45); border-radius: 0; }
+    .vz-list::backdrop { background: rgba(2, 1, 8, 0.25); }
+    .vz-list-top { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between;
+                   padding: 0 8px 0 20px; background: #0b0820; border-bottom: 1px solid rgba(125, 139, 255, 0.3); }
+    .vz-list-top h2 { margin: 0; padding: 0; font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: 19px; line-height: 52px;
+                      letter-spacing: 0; text-transform: none; color: #fff; }
+    .vz-list-top h2::before, .vz-list-top h2::after { content: none; }
+    .vz-list-top button { min-width: 44px; min-height: 44px; padding: 0 12px; background: transparent; border: 0; color: #b7bde8;
+                          font-family: "Roboto Mono", monospace; font-size: 14px; letter-spacing: 0; }
+    .vz-list-top button:hover { color: #fff; }
+    .vz-list .vz-index { display: block; margin: 0; padding: 8px 0; border: 0; }
+    .vz-list .vz-index a { min-height: 0; padding: 7px 20px; line-height: 22px; }
+    .vz-list .vz-index a:hover, .vz-list .vz-index a:focus-visible { background: rgba(255, 140, 240, 0.12); }
+    .vz-list .vz-index a:focus-visible { outline-offset: -2px; }
+    .vz-stage.is-live { max-width: 1000px; min-height: 230px; aspect-ratio: auto; align-self: stretch; }
+    .vz-works:has(.is-live) .footer-container { padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); }
+    .vz-works:has(.is-live) .footer-container p { margin: 0; }
+    .vz-works .footer-container .container { width: auto; }
+
+    @media (max-height: 700px) { .vz-list .vz-index a { padding-block: 4px; } }
+    @media (max-width: 991px) {   /* tablets: the solid above, the work below */
+      .vz-works:has(.is-live) .vz-main { padding: 92px 28px 20px; grid-template-columns: minmax(0, 1fr);
+                                         grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head" "stage" "preview"; }
+      .vz-works:has(.is-live) .vz-head p { margin-top: 10px; max-width: none; }
+      .vz-head { position: relative; }
+      .vz-list-open { position: absolute; top: 0; right: 0; margin: 0; }
+      .vz-list { inset: auto 0 0 0; width: 100%; max-height: 85vh; max-height: 85svh; margin: 0; border-width: 1px 0 0; }
+      .vz-list .vz-index { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+      .vz-list .vz-index a { padding: 11px 20px; }
+    }
+    @media (min-width: 641px) and (max-width: 991px) {
+      .vz-works:has(.is-live) .vz-preview { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 24px;
+                                            align-content: center; max-width: none; }
+      .vz-works:has(.is-live) .vz-preview figure { grid-row: 1 / span 3; }
+      .vz-works:has(.is-live) .vz-preview .vz-title { min-height: 0; }
+      .vz-works:has(.is-live) .vz-preview .vz-meta { margin-top: 0; align-self: end; }
+      .vz-works:has(.is-live) .vz-preview .vz-open { justify-self: start; align-self: start; }
+    }
+    @media (min-width: 641px) and (max-width: 991px) and (max-height: 560px) {   /* phones on their side */
+      .vz-works:has(.is-live) .vz-main { padding: 60px 28px 8px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                                         grid-template-rows: auto 1fr; grid-template-areas: "stage head" "stage preview"; }
+      .vz-works:has(.is-live) .vz-head { padding-top: 16px; }
+      .vz-works:has(.is-live) .vz-head p:not(.vz-hint) { display: none; }
+      .vz-works:has(.is-live) .vz-preview { grid-template-columns: 120px minmax(0, 1fr); column-gap: 16px; align-self: center; }
+      .vz-works:has(.is-live) .vz-preview .vz-title { font-size: 20px; }
+      .vz-works:has(.is-live) .vz-preview .vz-open { margin-top: 8px; }
+    }
+    @media (max-width: 640px) {
+      .vz-works:has(.is-live) .vz-main { padding: 24px 20px 0; gap: 8px; }
+      .vz-works:has(.is-live) .vz-head p { margin-top: 8px; }
+      .vz-works:has(.is-live) .vz-head h1 { padding-right: 64px; }   /* clear of the menu button */
+      .vz-list-open { right: auto; left: 128px; padding: 0 12px; }
+      .vz-stage.is-live { width: auto; max-width: none; margin: 0 -20px; justify-self: stretch; }
+      .vz-works:has(.is-live) .footer-container { padding-block: 8px calc(8px + env(safe-area-inset-bottom)); }
+    }
+    /* short phones (browser bars showing): the line under the title gives its room to the solid */
+    @media (max-width: 640px) and (max-height: 620px) {
+      .vz-works:has(.is-live) .vz-head p:not(.vz-hint) { display: none; }
+    }
+    @media (max-width: 350px) {
+      .vz-works:has(.is-live) .vz-head h1 { font-size: 34px; }
+      .vz-list-open { left: 106px; padding: 0 8px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .vz-stage canvas { transition: none; }
@@ -142,6 +221,7 @@
     <h1>Works</h1>
     <p>Generative sound, image and code. Each node is a work.</p>
     <p class="vz-hint" hidden>Drag to turn · point at a node to see it, click to open</p>
+    <button class="vz-list-open" type="button" aria-haspopup="dialog" hidden>All works</button>
   </div>
 
   <div class="vz-stage">
@@ -149,20 +229,20 @@
     <canvas role="img" aria-label="A turning wireframe solid with one node for each work; the list below links to every work."></canvas>
   </div>
 
-  <a class="vz-preview" href="./Terra.html">
-    <figure><img src="./assets/images/Terra/770x498.webp" alt="Terra: videomapping en CentroCentro" width="770" height="498"></figure>
-    <div class="vz-meta"><span class="vz-num">01</span><h2 class="vz-title">Terra</h2></div>
-    <p class="vz-field">Audio-reactive videomapping</p>
+  <a class="vz-preview" href="./GenPD.html">
+    <figure><img src="./assets/images/GEN_PD/Gen_PD.webp" alt="GEN~PD" width="770" height="498"></figure>
+    <div class="vz-meta"><span class="vz-num">01</span><h2 class="vz-title">GEN~PD</h2></div>
+    <p class="vz-field">Data prototyping</p>
     <span class="vz-open">Open the work →</span>
   </a>
 
   <ol class="vz-index" aria-label="All works">
-    <li><a href="./Terra.html" data-field="Audio-reactive videomapping" data-img="./assets/images/Terra/770x498.webp" data-alt="Terra: videomapping en CentroCentro"><span class="vz-n">01</span><span class="vz-t">Terra</span></a></li>
-    <li><a href="./Deep_Jondo_Xenocultura.html" data-field="Generative systems" data-img="./assets/images/Deep_Jondo_Xenocultura/770x498.webp" data-alt="Still from Deep Jondo: Xenocultura y Apocalipsis"><span class="vz-n">02</span><span class="vz-t">Deep Jondo: Xenocultura</span></a></li>
-    <li><a href="./Deep_Jondo.html" data-field="Flamenco and rave culture" data-img="./assets/images/DeepJondo/DeepJondo.webp" data-alt="Deep Jondo"><span class="vz-n">03</span><span class="vz-t">Deep Jondo</span></a></li>
-    <li><a href="./PhlamenC0DE.html" data-field="Undisciplined phlamenco" data-img="./assets/images/PhlamenC0DE/PhlamenC0DE_Paleolitico.webp" data-alt="PhlamenC0DE"><span class="vz-n">04</span><span class="vz-t">PhlamenC0DE</span></a></li>
-    <li><a href="./Radiz.html" data-field="Flamenco improvisation" data-img="./assets/images/Radiz/Radiz.webp" data-alt="Radiz"><span class="vz-n">05</span><span class="vz-t">Radiz</span></a></li>
-    <li><a href="./GenPD.html" data-field="Data prototyping" data-img="./assets/images/GEN_PD/Gen_PD.webp" data-alt="GEN~PD"><span class="vz-n">06</span><span class="vz-t">GEN~PD</span></a></li>
+    <li><a href="./GenPD.html" data-field="Data prototyping" data-img="./assets/images/GEN_PD/Gen_PD.webp" data-alt="GEN~PD"><span class="vz-n">01</span><span class="vz-t">GEN~PD</span></a></li>
+    <li><a href="./Terra.html" data-field="Audio-reactive videomapping" data-img="./assets/images/Terra/770x498.webp" data-alt="Terra: videomapping en CentroCentro"><span class="vz-n">02</span><span class="vz-t">Terra</span></a></li>
+    <li><a href="./Deep_Jondo_Xenocultura.html" data-field="Generative systems" data-img="./assets/images/Deep_Jondo_Xenocultura/770x498.webp" data-alt="Still from Deep Jondo: Xenocultura y Apocalipsis"><span class="vz-n">03</span><span class="vz-t">Deep Jondo: Xenocultura</span></a></li>
+    <li><a href="./Deep_Jondo.html" data-field="Flamenco and rave culture" data-img="./assets/images/DeepJondo/DeepJondo.webp" data-alt="Deep Jondo"><span class="vz-n">04</span><span class="vz-t">Deep Jondo</span></a></li>
+    <li><a href="./PhlamenC0DE.html" data-field="Undisciplined phlamenco" data-img="./assets/images/PhlamenC0DE/PhlamenC0DE_Paleolitico.webp" data-alt="PhlamenC0DE"><span class="vz-n">05</span><span class="vz-t">PhlamenC0DE</span></a></li>
+    <li><a href="./Radiz.html" data-field="Flamenco improvisation" data-img="./assets/images/Radiz/Radiz.webp" data-alt="Radiz"><span class="vz-n">06</span><span class="vz-t">Radiz</span></a></li>
     <li><a href="./Pero_esto_que_es.html" data-field="Critical sustainability" data-img="./assets/images/Pero_esto_que_es/770x498.webp" data-alt="Pero, ¿esto qué es?"><span class="vz-n">07</span><span class="vz-t" lang="es">Pero, ¿esto qué es?</span></a></li>
     <li><a href="./Color_Test_Pattern_00.html" data-field="Glitch artefacts" data-img="./assets/images/Color_Test/770x498.webp" data-alt="Color Test Pattern_00"><span class="vz-n">08</span><span class="vz-t">Color Test Pattern_00</span></a></li>
     <li><a href="./Maya.html" data-field="Videomapping" data-img="./assets/images/Maya/770x498.webp" data-alt="Maya"><span class="vz-n">09</span><span class="vz-t">Maya</span></a></li>
@@ -178,19 +258,7 @@
   <div class="container">
     <div class="row">
       <div class="col-xs-12">
-        <p>© VertexZenit:DigitalNode | <a class="vz-foot-mail" href="mailto:jose.vertedor@urjc.es">jose.vertedor@urjc.es</a> |  <a
-          id="cy-effective-orcid-url"
-          class="underline"
-           href="https://orcid.org/0000-0003-3418-9959"
-           target="_blank"
-           rel="me noopener noreferrer"
-           style="vertical-align: top">
-           <img
-              src="https://orcid.org/sites/default/files/images/orcid_16x16.png"
-              style="width: 1em; margin-inline-start: 0.5em"
-              alt="ORCID iD icon"/>
-            https://orcid.org/0000-0003-3418-9959
-          </a></p>
+        <p>© VertexZenit:DigitalNode</p>
       </div>
     </div>
   </div>
@@ -202,7 +270,7 @@
   });
 </script>
 <script type="text/javascript" src="./main.70a66962.js"></script>
-<script src="./assets/works/works.js?v=6"></script>
+<script src="./assets/works/works.js?v=8"></script>
 </body>
 
 </html>

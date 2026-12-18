@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta content="IE=edge" http-equiv="X-UA-Compatible">
   <meta content="width=device-width,initial-scale=1" name="viewport">
-  <meta content="J. A. Vertedor-Romero (VertexZenit:DigitalNode): media artist-researcher in computational creativity, creative coding and data sonification. Bio, practice, research and contact." name="description">
+  <meta content="J. A. Vertedor-Romero (VertexZenit:DigitalNode): media artist-researcher in computational creativity, creative coding and data sonification. Bio, practice and research." name="description">
   <meta name="google" content="notranslate" />
   <meta content="Mashup templates have been developped by Orson.io team" name="author">
 
@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
-    /* About + Contact, in the DataGEO world of Home and Works */
+    /* About, in the DataGEO world of Home and Works */
     body.vz-about { background: #020108; color: #e8ecff; }
     .vz-about .navbar-inverse { background-color: rgba(2, 1, 8, 0.92); }
     .vz-about a:focus-visible { outline: 2px solid #ff8cf0; outline-offset: 3px; }
@@ -37,27 +37,25 @@
     .ab-intro .ab-n { font-family: "Roboto Mono", monospace; font-size: 14px; color: #ff8cf0; margin: 0 0 18px; letter-spacing: 0; }
     .ab-lede { font-family: "Space Grotesk", sans-serif; font-weight: 300; font-size: clamp(21px, 2vw, 27px); line-height: 1.35;
                color: #e8ecff; margin: 28px 0 0; max-width: 30ch; letter-spacing: 0; }
-    .ab-photo { margin: 0; }
+    html, body { overflow-x: clip; }
+    .ab-photo { margin: 0; display: grid; align-items: end; aspect-ratio: 5 / 4; }
+    .ab-points { position: relative; display: block; width: 80%; justify-self: center; aspect-ratio: 1 / 1; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .ab-points canvas { position: absolute; left: -35%; top: -35%; width: 170%; height: 170%; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { .ab-points { cursor: default; } }
     .ab-photo img { display: block; width: 100%; height: auto; }
 
     .ab-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; margin-top: 72px;
                padding-top: 28px; border-top: 1px solid rgba(125, 139, 255, 0.3); }
-    .ab-cols h2, .ab-contact h2 { font-family: "Roboto Mono", monospace; font-weight: 400; font-size: 14px; letter-spacing: 0;
-                   text-transform: none; color: #8f97c9; margin: 0 0 14px; }
-    .ab-cols h2::before, .ab-cols h2::after, .ab-contact h2::before, .ab-contact h2::after { content: none; }
+    .ab-cols h2, .ab-else h2 { font-family: "Roboto Mono", monospace; font-weight: 400; font-size: 14px; letter-spacing: 0;
+                   text-transform: none; color: #8f97c9; margin: 0 0 14px; padding: 0; }
+    .ab-cols h2::before, .ab-cols h2::after, .ab-else h2::before, .ab-else h2::after { content: none; }
     .ab-cols p { font-family: "Space Grotesk", sans-serif; font-weight: 400; font-size: 17px; line-height: 1.65;
                  color: #b7bde8; margin: 0; letter-spacing: 0; max-width: 46ch; }
     .ab-cols em { color: #e8ecff; }
 
-    .ab-contact { margin-top: 80px; padding-top: 28px; border-top: 1px solid rgba(125, 139, 255, 0.3);
-                  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px 64px; scroll-margin-top: 80px; }
-    .ab-contact .ab-why { font-family: "Space Grotesk", sans-serif; font-weight: 300; font-size: 19px; line-height: 1.5;
-                          color: #b7bde8; margin: 0 0 20px; max-width: 40ch; letter-spacing: 0; }
-    .ab-mail { font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: clamp(26px, 3.4vw, 46px); line-height: 1.1;
-               margin: 0; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-    .ab-mail a { color: #fff; text-decoration: none; border-bottom: 1px solid #ff8cf0; }
-    .ab-mail a:hover { border-bottom-width: 3px; }
-    .ab-place { font-family: "Roboto Mono", monospace; font-size: 14px; color: #8f97c9; margin: 22px 0 0; letter-spacing: 0; }
+    .ab-else { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 48px; margin-top: 72px;
+               padding-top: 28px; border-top: 1px solid rgba(125, 139, 255, 0.3); }
+    .ab-else .ab-links { grid-column: span 2; margin-top: -18px; }
 
     .ab-links { list-style: none; margin: 0; padding: 0; }
     .ab-links li + li { border-top: 1px solid rgba(125, 139, 255, 0.18); }
@@ -70,8 +68,7 @@
     .ab-links .ab-go { margin-left: auto; color: #6f78ad; transition: transform .2s ease-out, color .2s ease-out; }
 
     .vz-about .footer-container { background: #020108; color: #8f97c9; border-top: 1px solid rgba(125, 139, 255, 0.2); }
-    .vz-about .footer-container p, .vz-about .footer-container a { letter-spacing: 0; font-size: 13px; }
-    .vz-about .footer-container a { color: #b7bde8; padding-block: 4px; }
+    .vz-about .footer-container p { letter-spacing: 0; font-size: 13px; }
 
     @media (max-width: 991px) {
       .ab-main { padding: 100px 28px 56px; }
@@ -79,10 +76,11 @@
     }
     @media (max-width: 700px) {
       .ab-main { padding: 88px 20px 48px; }
-      .ab-intro, .ab-contact, .ab-cols { grid-template-columns: minmax(0, 1fr); }
+      .ab-intro, .ab-else, .ab-cols { grid-template-columns: minmax(0, 1fr); }
       .ab-photo { max-width: 420px; }
       .ab-cols { margin-top: 48px; gap: 28px; }
-      .ab-contact { margin-top: 56px; }
+      .ab-else { margin-top: 48px; gap: 8px; }
+      .ab-else .ab-links { grid-column: auto; margin-top: 0; }
       .ab-cols p { font-size: 16px; }
     }
     @media (prefers-reduced-motion: reduce) { .ab-links .ab-go { transition: none; } }
@@ -123,7 +121,7 @@
       <h1>J. A. <span class="ab-nb">Vertedor-Romero</span></h1>
       <p class="ab-lede">Media artist-researcher. VertexZenit:DigitalNode is where code, sound and image meet.</p>
     </div>
-    <figure class="ab-photo"><img src="./assets/images/Foto-dark.webp" width="1280" height="720" alt="Portrait of José Antonio Vertedor-Romero"></figure>
+    <figure class="ab-photo" data-points="./assets/portrait/portrait.bin?v=1" data-photo="./assets/images/Foto-dark.webp" data-alt="Portrait of José Antonio Vertedor-Romero"><noscript><img src="./assets/images/Foto-dark.webp" width="1280" height="720" alt="Portrait of José Antonio Vertedor-Romero"></noscript></figure>
   </section>
 
   <section class="ab-cols" aria-label="Biography">
@@ -150,16 +148,12 @@
     </div>
   </section>
 
-  <section class="ab-contact" id="contact" aria-labelledby="contact-title">
-    <div>
-      <h2 id="contact-title">Contact</h2>
-      <p class="ab-why">For exhibitions, performances, research collaborations or teaching, write to me directly.</p>
-      <p class="ab-mail"><a href="mailto:jose.vertedor@urjc.es">jose.vertedor@urjc.es</a></p>
-      <p class="ab-place">Madrid, Spain</p>
-    </div>
-    <div>
-      <h2>Elsewhere</h2>
+  <section class="ab-else" aria-labelledby="else-title">
+    <h2 id="else-title">Elsewhere</h2>
       <ul class="ab-links">
+        <li><a href="https://portalcientifico.urjc.es/en/ipublic/researcher/7673" rel="me noopener" target="_blank">
+          <img src="./assets/images/urjc.svg" width="22" height="22" alt="">
+          URJC <span class="ab-handle">Scientific portal</span><span class="ab-go" aria-hidden="true">↗</span></a></li>
         <li><a href="https://mastodon.social/@digitalnode" rel="me noopener" target="_blank">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.980 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.730 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.570-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.630-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg>
           Mastodon <span class="ab-handle">@digitalnode</span><span class="ab-go" aria-hidden="true">↗</span></a></li>
@@ -173,13 +167,12 @@
           <img src="https://orcid.org/sites/default/files/images/orcid_16x16.png" width="22" height="22" alt="">
           ORCID <span class="ab-handle">0000-0003-3418-9959</span><span class="ab-go" aria-hidden="true">↗</span></a></li>
       </ul>
-    </div>
   </section>
 </main>
 
 <footer class="footer-container text-center">
   <div class="container">
-    <p>© VertexZenit:DigitalNode | <a class="vz-foot-mail" href="mailto:jose.vertedor@urjc.es">jose.vertedor@urjc.es</a></p>
+    <p>© VertexZenit:DigitalNode</p>
   </div>
 </footer>
 
@@ -188,6 +181,7 @@
      navActivePage();
   });
 </script>
-<script type="text/javascript" src="./main.70a66962.js"></script></body>
+<script type="text/javascript" src="./main.70a66962.js"></script><script src="./assets/portrait/portrait.js?v=1"></script>
+</body>
 
 </html>
