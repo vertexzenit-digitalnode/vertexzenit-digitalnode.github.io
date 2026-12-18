@@ -327,7 +327,7 @@
           return { way: way, used: used, seed: seed };
         });
       },
-      redraw: function () { if (plan && canvas.clientWidth) { build(); paste(true); } },
+      redraw: function () { if (plan && canvas.clientWidth) { var whole = done; build(); paste(whole); } },
       at: function (x, y) { // the scrap under a point, the ground apart
         if (done) for (var i = scraps.length - 1; i > 0; i--) if (g.isPointInPath(scraps[i].path, x * D, y * D)) return scraps[i].key ? i : -1;
         return -1;
