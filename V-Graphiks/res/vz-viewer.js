@@ -16,7 +16,7 @@
   var name = $('.vg-c-name'), count = $('.vg-c-count');
   var pick = $('.vg-pick'), sheet = $('.vg-sheet');
   var full = $('.vg-viewer'), fullImg = $('.vg-image', full);
-  var cur = -1, turn = 0;
+  var cur = -1, turn = 0, fullTurn = 0, calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   function data(c, k) { return c.getAttribute('data-' + k); }
 
@@ -55,7 +55,30 @@
     return p;
   }
 
+  /* from one piece to the next: the old one stays on top as a copy and melts into the new one,
+     both drifting a little the way the visitor is going (dir: 1 forwards, -1 backwards) */
+  function melt(el, room, dir, change) {
+    var r = el.getBoundingClientRect(), o = room.getBoundingClientRect(), from = getComputedStyle(el).opacity, ghost = null;
+    all('.vg-ghost', room).forEach(function (g) { g.remove(); });
+    if (el.getAttribute('src') && r.width) {
+      ghost = el.cloneNode(); ghost.className = 'vg-ghost'; ghost.alt = ''; ghost.setAttribute('aria-hidden', 'true');
+      ghost.style.cssText = 'left:' + (r.left - o.left) + 'px;top:' + (r.top - o.top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px;opacity:' + from;
+      room.appendChild(ghost);
+    }
+    el.getAnimations().forEach(function (a) { a.cancel(); });
+    change();
+    var step = calm.matches || !ghost ? 0 : 22 * dir, time = calm.matches ? 180 : 460, ease = 'cubic-bezier(.3, 0, .2, 1)';
+    el.style.opacity = 0;
+    function go() {
+      el.style.opacity = '';
+      el.animate([{ opacity: 0, transform: 'translateX(' + step + 'px)' }, { opacity: 1, transform: 'none' }], { duration: time, easing: ease });
+      if (ghost) ghost.animate([{ opacity: from, transform: 'none' }, { opacity: 0, transform: 'translateX(' + -step + 'px)' }], { duration: time, easing: ease, fill: 'forwards' }).onfinish = function () { ghost.remove(); };
+    }
+    (el.decode ? el.decode() : Promise.resolve()).then(go, go);
+  }
+
   function show(i, still) {
+    var dir = i < cur ? -1 : 1; // before wrapping round, so the last piece leads on to the first
     i = (i + cells.length) % cells.length;
     if (i === cur) return;
     cur = i;
@@ -71,19 +94,21 @@
     piece.setAttribute('aria-label', 'See on the full screen: ' + alt);
     if (!still) history.replaceState(null, '', '#' + data(c, 'key'));
 
-    piece.classList.add('is-changing');
+    setTimeout(function () { if (mine === turn && !next.complete) piece.classList.add('is-changing'); }, 250); // slow network: the old piece dims meanwhile
     var width = Math.min(frame.clientWidth, frame.clientHeight * data(c, 'w') / data(c, 'h')) || 800;
     var next = load(c, Math.ceil(width));
     function put() {
       if (mine !== turn) return; // another piece was chosen meanwhile
-      fit();
-      img.sizes = next.sizes; img.srcset = next.srcset; img.src = next.src; img.alt = alt;
-      piece.classList.remove('is-changing');
+      melt(img, frame, dir, function () {
+        fit();
+        img.sizes = next.sizes; img.srcset = next.srcset; img.src = next.src; img.alt = alt;
+        piece.classList.remove('is-changing');
+      });
       load(cells[(cur + 1) % cells.length], Math.ceil(width)); // warm the next one
     }
     next.onload = next.onerror = put;
 
-    if (full.open) showFull();
+    if (full.open) showFull(dir);
     setTimeout(function () { if (mine === turn) reveal(row); }, 420); // once unfolded
   }
 
@@ -95,12 +120,18 @@
   }
 
   /* full screen */
-  function showFull() {
-    var c = cells[cur];
-    fullImg.removeAttribute('src');
-    fullImg.srcset = data(c, 'srcset'); fullImg.sizes = '(max-width: 800px) 100vw, 80vw';
-    fullImg.src = c.getAttribute('href'); fullImg.alt = $('img', c).alt;
-    fullImg.width = +data(c, 'w'); fullImg.height = +data(c, 'h');
+  function showFull(dir) { // without dir it is being opened: nothing to melt from
+    var c = cells[cur], mine = ++fullTurn, sizes = '(max-width: 800px) 100vw, 80vw', p = new Image();
+    function put() {
+      fullImg.srcset = data(c, 'srcset'); fullImg.sizes = sizes;
+      fullImg.src = c.getAttribute('href'); fullImg.alt = $('img', c).alt;
+      fullImg.width = +data(c, 'w'); fullImg.height = +data(c, 'h');
+    }
+    if (!dir) { fullImg.removeAttribute('src'); put(); }
+    else {
+      p.onload = p.onerror = function () { if (mine === fullTurn && full.open) melt(fullImg, full, dir, put); };
+      p.sizes = sizes; p.srcset = data(c, 'srcset'); p.src = c.getAttribute('href');
+    }
     $('.vg-v-series', full).textContent = data(c, 'title') ? data(c, 'series') : '';
     $('.vg-v-title', full).textContent = data(c, 'title') || data(c, 'series');
     $('.vg-v-count', full).textContent = data(c, 'n') + ' / ' + data(c, 'of');

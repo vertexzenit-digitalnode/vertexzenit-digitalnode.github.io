@@ -26,7 +26,7 @@
   /* DataGEO: interactive WebGL background of the hero */
   /* the home page is one fixed screen: no page scroll, so on phones the browser bar
      does not show and hide while the shape is dragged */
-  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #020108; }
   .hero-full-container { position: relative; overflow: hidden; height: 100vh; height: 100dvh; }
   #datageo {
     position: absolute; inset: 0; width: 100%; height: 100%;
@@ -65,6 +65,9 @@
     .datageo-credit { left: 16px; right: 16px; bottom: 12px; text-align: center; }
   }
 </style>
+<link rel="canonical" href="https://vertexzenit-digitalnode.github.io/">
+<script>/* one clean address for the home page, also from old links */
+if (/\/index\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.slice(0, -10) + location.search + location.hash);</script>
 <style>html { background: #020108; } html.fx-hide body { opacity: 0 !important; }</style>
 <script>/* arriving from a tab: wait for the points (assets/fx/fx.js), 3 s at most */
 (function (d) { try { if (sessionStorage.getItem('vz-fx-in')) { d.classList.add('fx-hide'); setTimeout(function () { d.classList.remove('fx-hide'); }, 3000); } } catch (e) {} })(document.documentElement);</script>
@@ -88,7 +91,7 @@
 
       <div class="collapse navbar-collapse" id="navbar-collapse">
         <ul class="nav navbar-nav ">
-          <li class="active"><a href="./index.html" title="" aria-current="page">01 : Home</a></li>
+          <li class="active"><a href="./" title="" aria-current="page">01 : Home</a></li>
           <li><a href="./works.html" title="">02 : Works</a></li>
           <li><a href="V-Graphiks/index.html" title="">03 : V-Graphiks</a></li>
           <li><a href="./about.html" title="">04 : About</a></li>
@@ -141,7 +144,7 @@
 
 <script type="text/javascript" src="./main.70a66962.js"></script>
 <script type="text/javascript" src="./assets/datageo/datageo.js?v=7"></script>
-<script src="./assets/fx/fx.js?v=1"></script>
+<script src="./assets/fx/fx.js?v=2"></script>
 </body>
 
 </html>

@@ -1,9 +1,9 @@
 /* Two effects for the whole site, without libraries: a trail of nodes that follows the mouse, and pages
-   that disintegrate when a tab of the menu is pressed.
+   that break up in a glitch when a tab of the menu is pressed, a different one each time.
 
-   The page is redrawn on a canvas (text, images, canvases, hairlines), every lit pixel becomes a point, and
-   the points fly off from the pressed tab. The next page does the same backwards. All pages share the same
-   dark ground, so the jump between them is not seen. */
+   The page is redrawn on a canvas (text, images, canvases, hairlines) and a shader breaks that picture.
+   The next page comes together with the same fault, backwards. All pages share the same dark ground,
+   so the jump between them is not seen. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -15,8 +15,8 @@
   /* ---------- the page as pixels ---------- */
   function capture() {
     var W = root.clientWidth, H = window.innerHeight;
-    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var g = cv.getContext('2d', { willReadFrequently: true });
+    var cv = document.createElement('canvas'), D2 = Math.min(window.devicePixelRatio || 1, 2); cv.width = W * D2; cv.height = H * D2;
+    var g = cv.getContext('2d'); g.scale(D2, D2);
     function seen(r) { return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W; }
     function media(el, r, w, h, fit, alpha) {
       var k = fit === 'cover' ? Math.max(r.width / w, r.height / h) : fit === 'contain' ? Math.min(r.width / w, r.height / h) : 0;
@@ -26,7 +26,7 @@
       g.restore();
     }
     function text(node, cs) {
-      var s = node.data, re = /\S+/g, m, range = document.createRange();
+      var s = node.data, re = /[^\s\-–—]+[\-–—]*|[\-–—]+/g, m, range = document.createRange();
       g.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
       g.fillStyle = cs.color;
       if ('letterSpacing' in g) g.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
@@ -38,12 +38,14 @@
         g.fillText(w, r.left, r.top + g.measureText(w).fontBoundingBoxAscent);
       }
     }
-    (function walk(el) {
-      for (var n = el.firstChild; n; n = n.nextSibling) {
+    var over = []; // what floats over the page, such as the menu, is drawn last
+    function walk(el, only) {
+      for (var n = only || el.firstChild; n; n = only ? null : n.nextSibling) {
         if (n.nodeType === 3) { if (n.data.trim()) text(n, getComputedStyle(el)); continue; }
         if (n.nodeType !== 1 || /^(SCRIPT|STYLE|NOSCRIPT|DIALOG)$/.test(n.tagName)) continue;
         var cs = getComputedStyle(n);
         if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+        if (!only && cs.position === 'fixed' && +cs.zIndex > 0) { over.push(n); continue; }
         var r = n.getBoundingClientRect();
         if (n.tagName === 'IFRAME') {                           // a player cannot be read: it goes as a dark block
           if (seen(r)) { g.fillStyle = '#2b2654'; g.fillRect(r.left, r.top, r.width, r.height); } continue;
@@ -61,68 +63,94 @@
         }
         if (n.tagName !== 'svg') walk(n);
       }
-    })(document.body);
-    return { W: W, H: H, px: g.getImageData(0, 0, W, H).data };
-  }
-
-  function toPoints(c, limit) {
-    var lit = 0, i, n = c.W * c.H, px = c.px, x, y;
-    function on(i) { return px[i + 3] > 20 && (px[i] + px[i + 1] + px[i + 2]) * px[i + 3] > 60 * 255; }
-    for (i = 0; i < n; i++) if (on(i * 4)) lit++;
-    var step = Math.max(1, Math.ceil(Math.sqrt(lit / limit)));
-    var out = new Float32Array(Math.ceil(c.W / step) * Math.ceil(c.H / step) * 3), col = new Uint8Array(out.length / 3 * 4), k = 0;
-    for (y = 0; y < c.H; y += step) for (x = 0; x < c.W; x += step) {
-      i = (y * c.W + x) * 4; if (!on(i)) continue;
-      out[k * 3] = x + step / 2; out[k * 3 + 1] = y + step / 2; out[k * 3 + 2] = Math.random();
-      col[k * 4] = px[i]; col[k * 4 + 1] = px[i + 1]; col[k * 4 + 2] = px[i + 2]; col[k * 4 + 3] = px[i + 3]; k++;
     }
-    return { n: k, step: step, pos: out.subarray(0, k * 3), col: col.subarray(0, k * 4) };
+    walk(document.body);
+    over.forEach(function (n) { walk(n.parentNode, n); });
+    return { W: W, H: H, cv: cv };
   }
 
-  /* ---------- the points in flight ---------- */
-  var VS = 'attribute vec3 a; attribute vec4 c; uniform vec2 res, o; uniform float t, size, back, far; varying vec4 v;' +
-    'float h(float n){ return fract(sin(n) * 43758.5453); }' +
-    'void main(){ vec2 p = a.xy; float r = a.z, d = distance(p, o) / far;' +
-    ' float s = clamp((t - d * .45 - r * .18) / .37, 0., 1.); s = mix(s, 1. - s, back); float e = s * s * (3. - 2. * s) * s;' +
-    ' vec2 q = p * .009; vec2 flow = vec2(sin(q.y * 2.1 + r * 2.) + sin(q.x * 1.3 - q.y), cos(q.x * 1.9 - r * 2.) + sin(q.y * 1.7 + q.x));' +
-    ' float g = h(r * 91.7 + p.x) * 6.2832; vec2 away = normalize(p - o + .01);' +
-    ' p += e * (flow * 70. + vec2(cos(g), sin(g)) * (30. + 130. * r) + away * 90. + vec2(0., -40.));' +
-    ' gl_Position = vec4(p.x / res.x * 2. - 1., 1. - p.y / res.y * 2., 0., 1.); gl_PointSize = max(1., size * (1. - .35 * s));' +
-    ' vec3 k = mix(c.rgb, vec3(1., .55, .94), smoothstep(0., .25, s) * (1. - smoothstep(.25, .9, s)) * .7);' +
-    ' v = vec4(k, 1.) * c.a * (1. - smoothstep(.45, 1., s)); }';
-  var FS = 'precision mediump float; varying vec4 v; void main(){ gl_FragColor = v; }';
+  /* ---------- the glitches: one shader, five ways to break. k goes from 0 (the page) to 1 (nothing) ---------- */
+  var KINDS = 5; // 0 slices, 1 blocks, 2 drag, 3 lost sync, 4 mosaic
+  var VS = 'attribute vec2 a; varying vec2 u; void main(){ u = vec2(a.x * .5 + .5, .5 - a.y * .5); gl_Position = vec4(a, 0., 1.); }';
+  var FS = 'precision highp float; varying vec2 u; uniform sampler2D tex; uniform vec2 res, o; uniform float k, tick, seed; uniform int kind;' +
+    'const vec3 BG = vec3(.008, .004, .031), PINK = vec3(1., .55, .94), BLUE = vec3(.49, .545, 1.);' +
+    'float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031 + seed); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }' +
+    'vec3 page(vec2 p){ if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1.) return BG; vec4 c = texture2D(tex, p); return c.rgb + BG * (1. - c.a); }' +
+    'vec3 split(vec2 p, float d){ return vec3(page(p + vec2(d, 0.)).r, page(p).g, page(p - vec2(d, 0.)).b); }' +
+    'float luma(vec3 c){ return dot(c, vec3(.3, .5, .2)); }' +
+    'void main(){ vec2 px = u * res; vec3 c = BG;' +
+    ' float near = 1. - clamp(distance(px, o) / length(res), 0., 1.), q = clamp(k * 1.3 - .3 * (1. - near), 0., 1.);' + // it starts at the pressed tab
 
-  function fly(pts, W, H, origin, back, ms, done) {
-    var cv = document.createElement('canvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.className = 'fx-page'; cv.setAttribute('aria-hidden', 'true'); cv.width = W * dpr; cv.height = H * dpr;
+    // slices: bands of several heights torn sideways, the colours apart
+    ' if (kind == 0) { float b = floor(px.y / (h(vec2(floor(px.y / 90.), 3.)) < .5 ? 46. : 11.)), r = h(vec2(b, tick)), on = step(r, q * 1.5);' +
+    '  float sh = (h(vec2(b, tick + 9.)) - .5) * on * (.06 + q * .9); c = split(vec2(u.x + sh, u.y), on * (.004 + .03 * q));' +
+    '  float gone = step(.28 + .7 * h(vec2(b, 5.)), q); c = mix(c, BG, gone);' +
+    '  c += gone * step(.93, h(vec2(b, tick + 2.))) * step(abs(u.x - h(vec2(b, tick))), .16 * (1. - q)) * mix(BLUE, PINK, h(vec2(b, 1.))) * .8; }' +
+
+    // blocks: pieces of the page in the wrong place, as in a broken video file
+    ' else if (kind == 1) { vec2 s = h(floor(px / 128.) + 7.) < .45 ? vec2(64., 32.) : vec2(128., 64.); vec2 b = floor(px / s); float on = step(h(b + tick * 3.1), q * 1.4);' +
+    '  vec2 to = (vec2(h(b + tick), h(b + tick + 4.)) - .5) * on * (.1 + .7 * q); c = split(u + floor(to * res / 16.) * 16. / res, on * .012);' +
+    '  vec3 flat_ = page((floor(px / 16.) + .5) * 16. / res + to); c = mix(c, flat_ * mix(BLUE, PINK, h(b)) * 1.5, on * step(.6, h(b + tick + 8.)));' +
+    '  c = mix(c, BG, step(.25 + .72 * h(b + 2.), q)); }' +
+
+    // drag: a front goes down the page and pulls every column into a long trail
+    ' else if (kind == 2) { float w = floor(px.x / 3.), n = h(vec2(w, 1.)) * .22 + h(vec2(floor(w / 9.), 2.)) * .24, f = k * 1.7 - .04 - n, d = f - u.y;' +
+    '  if (d < 0.) c = split(u, .02 * smoothstep(-.12, 0., d)); else { vec3 e = page(vec2(u.x, clamp(f, 0., 1.))); e = max(e, page(vec2(u.x, clamp(f - .03, 0., 1.))) * .8);' +
+    '   float len = .12 + .5 * h(vec2(w, 4.)); c = mix(BG, e * mix(vec3(1.), mix(BLUE, PINK, h(vec2(floor(w / 5.), 6.))) * 1.3, smoothstep(0., .25, d)), smoothstep(len, 0., d) * step(f, 1.25)); } }' +
+
+    // lost sync: the picture rolls and bends like an analogue signal, then shuts to a line
+    ' else if (kind == 3) { float shut = smoothstep(.62, .96, k), open = 1. - shut, y = (u.y - .5) / max(open * open, .004) + .5, in_ = step(0., y) * step(y, 1.);' +
+    '  float roll = smoothstep(.12, .6, k), yy = fract(y + roll * roll * 1.6), bend = sin(yy * 9. + tick * .9) * .03 + (h(vec2(floor(yy * res.y / 3.), tick)) - .5) * .09;' +
+    '  bend += step(.9, h(vec2(floor(yy * 14.), tick))) * .22; c = split(vec2(u.x + bend * smoothstep(0., .5, k), yy), .016 * smoothstep(0., .4, k));' +
+    '  c *= 1. - .45 * smoothstep(0., .3, k) * step(.5, fract(px.y / 4.)); c += (h(px + tick) - .5) * .16 * roll; c *= in_;' +
+    '  float half_ = .5 * (1. - smoothstep(.9, 1., k)); c += shut * exp(-pow((u.y - .5) * res.y / 2.2, 2.)) * step(abs(u.x - .5), half_) * mix(BLUE, PINK, u.x) * .9; c = max(c, BG); }' +
+
+    // mosaic: the page loses resolution by zones, down to a few big cells that go out
+    ' else { vec2 zone = (floor(px / 128.) + .5) * 128.; q = clamp(k * 1.3 - .3 * distance(zone, o) / length(res), 0., 1.); float z = h(floor(px / 256.) + 1.), s = pow(2., floor(clamp(q * 1.5 + z * .5 - .12, 0., 1.) * 6.) + 1.); s = q < .04 ? 1. : s; vec2 b = floor(px / s); vec2 m = (b + .5) * s / res;' +
+    '  vec3 e = page(m); if (s > 4.) { vec2 j = vec2(s) * .25 / res; e = max(max(page(m + j), page(m - j)), max(page(m + vec2(j.x, -j.y)), page(m + vec2(-j.x, j.y)))); }' +
+    '  float l = floor(luma(e) * 5. + .5) / 5.; vec3 t = mix(BLUE * .55, mix(PINK, vec3(.95), step(.7, l)), smoothstep(.1, .6, l)) * l * 1.3; c = mix(e, t, step(8., s));' +
+    '  c = mix(c, BG, step(.3 + .68 * h(b + s), q)); }' +
+    ' gl_FragColor = vec4(mix(c, BG, smoothstep(.94, 1., k)), 1.); }';
+
+  function breakUp(shot, kind, origin, back, ms, done) {
+    var W = shot.W, H = shot.H, cv = document.createElement('canvas');
+    cv.className = 'fx-page'; cv.setAttribute('aria-hidden', 'true'); cv.width = shot.cv.width; cv.height = shot.cv.height;
     cv.style.cssText = 'position:fixed;left:0;top:0;width:' + W + 'px;height:' + H + 'px;z-index:9999;pointer-events:none';
-    var gl = cv.getContext('webgl', { antialias: false, premultipliedAlpha: true });
+    var gl = cv.getContext('webgl', { antialias: false, alpha: false });
     if (!gl) return false;
     var pr = gl.createProgram();
     [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function (s) { var o = gl.createShader(s[0]); gl.shaderSource(o, s[1]); gl.compileShader(o); gl.attachShader(pr, o); });
-    gl.bindAttribLocation(pr, 0, 'a'); gl.bindAttribLocation(pr, 1, 'c'); gl.linkProgram(pr);
+    gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
     gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, pts.pos, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, pts.col, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shot.cv);
+    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); });
     function U(n) { return gl.getUniformLocation(pr, n); }
-    gl.uniform2f(U('res'), W, H); gl.uniform2f(U('o'), origin[0], origin[1]); gl.uniform1f(U('size'), pts.step * dpr); gl.uniform1f(U('back'), back ? 1 : 0);
-    gl.uniform1f(U('far'), Math.hypot(Math.max(origin[0], W - origin[0]), Math.max(origin[1], H - origin[1])));
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, cv.width, cv.height);
-    var ut = U('t'), t0 = 0;
-    function draw(t) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(ut, t); gl.drawArrays(gl.POINTS, 0, pts.n); }
+    gl.uniform2f(U('res'), W, H); gl.uniform2f(U('o'), origin[0], origin[1]); gl.uniform1i(U('kind'), kind); gl.uniform1f(U('seed'), Math.random() * .9);
+    gl.viewport(0, 0, cv.width, cv.height);
+    var uk = U('k'), ut = U('tick'), t0 = 0;
+    function draw(t) { gl.uniform1f(uk, back ? 1 - t : t); gl.uniform1f(ut, Math.floor(t * ms / 70)); gl.drawArrays(gl.TRIANGLES, 0, 3); } // the faults jump 14 times a second
     draw(0); root.appendChild(cv); root.classList.add('fx-hide');
     requestAnimationFrame(function f(now) {
       if (!t0) t0 = now;
       var t = Math.min(1, (now - t0) / ms); draw(t);
-      if (t < 1) requestAnimationFrame(f); else { done(cv); }
+      if (t < 1) requestAnimationFrame(f); else done(cv);
     });
     return true;
+  }
+  function pickKind() { // all of them in random order before any repeats
+    var left = []; try { left = (sessionStorage.getItem('vz-fx-left') || '').split('').filter(Boolean); } catch (e) { /* private mode */ }
+    if (!left.length) for (var i = 0; i < KINDS; i++) left.splice(Math.random() * (left.length + 1) | 0, 0, String(i));
+    var it = left.shift(); try { sessionStorage.setItem('vz-fx-left', left.join('')); } catch (e) { /* private mode */ }
+    return +it;
   }
 
   /* a WebGL canvas can only be read in the frame it was drawn, and some skip frames: look for up to 8 */
   var stills = new Map();
-  function snap(limit, cb) {
+  function snap(cb) {
     var tries = 0, probe = document.createElement('canvas'), pg = probe.getContext('2d', { willReadFrequently: true });
     probe.width = probe.height = 24; stills.clear();
     var wait = [].filter.call(document.body.querySelectorAll('canvas'), function (c) { var r = c.getBoundingClientRect(); return c.width && r.width && r.bottom > 0 && r.top < window.innerHeight; });
@@ -135,28 +163,28 @@
         return true;
       });
       if (wait.length && ++tries < 8) { requestAnimationFrame(look); return; }
-      var c = capture(), p = toPoints(c, limit);
-      stills.clear(); cb(c, p);
+      var c = capture(); stills.clear(); cb(c);
     }); });
   }
-  var LIMIT = window.innerWidth < 768 ? 60000 : 160000, going = false;
+  var going = false;
 
   function leave(url, x, y) {
     if (going) return; going = true;
+    var kind = pickKind();
     var pre = document.createElement('link'); pre.rel = 'prefetch'; pre.href = url; document.head.appendChild(pre);
-    var gone = false, go = function () { if (gone) return; gone = true; try { sessionStorage.setItem(FLAG, '1'); } catch (e) { /* private mode */ } location.href = url; };
+    var gone = false, go = function () { if (gone) return; gone = true; try { sessionStorage.setItem(FLAG, 'k' + kind); } catch (e) { /* private mode */ } location.href = url; };
     setTimeout(go, 1300);                                      // never hold the visitor
-    try { snap(LIMIT, function (c, p) { if (!fly(p, c.W, c.H, [x, y], false, 560, go)) go(); }); } catch (e) { go(); }
+    try { snap(function (c) { if (!breakUp(c, kind, [x, y], false, 620, go)) go(); }); } catch (e) { go(); }
   }
   function arrive() {
-    var came = false; try { came = !!sessionStorage.getItem(FLAG); sessionStorage.removeItem(FLAG); } catch (e) { /* private mode */ }
+    var came = ''; try { came = sessionStorage.getItem(FLAG) || ''; sessionStorage.removeItem(FLAG); } catch (e) { /* private mode */ }
     if (!came) { show(); return; }
     var safe = setTimeout(show, 2500), ready = document.fonts ? document.fonts.ready : Promise.resolve();
     Promise.race([ready, new Promise(function (r) { setTimeout(r, 400); })]).then(function () { setTimeout(function () {
       try {
-        snap(LIMIT, function (c, p) {
+        snap(function (c) {
           clearTimeout(safe);
-          if (!fly(p, c.W, c.H, [c.W / 2, 0], true, 500, function (cv) { show(); requestAnimationFrame(function () { cv.remove(); }); })) show();
+          if (!breakUp(c, +came.slice(1) || 0, [c.W / 2, 0], true, 560, function (cv) { show(); requestAnimationFrame(function () { cv.remove(); }); })) show();
         });
       } catch (e) { show(); }
     }, 120); });
