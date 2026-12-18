@@ -80,43 +80,58 @@
 
     /* ---- the print: its own colour, newspaper grey or coarse dots ---- */
     function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); }
-    function print(c, tone, ink) {
-      var x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data, w = c.width, i, l, n, k = rgb(ink || INK), p = rgb(PAPER[2]);
-      var cell = Math.PI / (R(2.6, 4.2) * D), hist = new Uint32Array(256), sum = 0, lo = 0, hi = 255;
-      for (i = 0; i < d.length; i += 16) if (d[i + 3]) { hist[(d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) | 0]++; sum++; }
-      for (n = 0; lo < 255 && (n += hist[lo]) < sum * .03;) lo++;
-      for (n = 0; hi > 0 && (n += hist[hi]) < sum * .12;) hi--;
-      if (hi - lo < 40) { lo = Math.max(0, lo - 30); hi = Math.min(255, hi + 30); }
-      for (i = 0; i < d.length; i += 4) {
-        if (!d[i + 3]) continue;
-        n = (Math.random() - .5) * 13;
-        if (tone === 'own') { d[i] += n; d[i + 1] += n; d[i + 2] += n - 4; continue; }
-        l = Math.max(0, Math.min(1, ((d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) - lo) / (hi - lo)));
-        if (tone === 'dots') {
-          var px = i / 4 % w, py = i / 4 / w | 0, s = .5 + .25 * (Math.sin((px + py) * cell * .71) + Math.sin((px - py) * cell * .71));
-          l = Math.max(0, Math.min(1, (l * 1.1 - s) * 5 + .5));
-        } else l = l * l * (3 - 2 * l);
-        d[i] = k[0] + (p[0] - k[0]) * l + n; d[i + 1] = k[1] + (p[1] - k[1]) * l + n; d[i + 2] = k[2] + (p[2] - k[2]) * l + n;
+    var grain = null;
+    function grainOf(x, w, h) { // the grain of the paper, one tile for all
+      if (!grain) {
+        grain = sheetOf(256, 256); var n = grain.getContext('2d'), im = n.createImageData(256, 256), d = im.data;
+        for (var i = 0; i < d.length; i += 4) { var v = Math.random() < .5 ? 0 : 255; d[i] = d[i + 1] = v; d[i + 2] = v * .8; d[i + 3] = Math.random() * 20; }
+        n.putImageData(im, 0, 0);
       }
-      x.putImageData(im, 0, 0);
+      x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = x.createPattern(grain, 'repeat'); x.fillRect(0, 0, w, h); x.restore();
+    }
+    function print(c, tone, ink, size) {
+      var x = c.getContext('2d'), w = c.width, i, l, n;
+      if (tone !== 'own') {
+        var im = x.getImageData(0, 0, w, c.height), d = im.data, k = rgb(ink || INK), p = rgb(PAPER[2]), hist = new Uint32Array(256), sum = 0, lo = 0, hi = 255;
+        for (i = 0; i < d.length; i += 16) if (d[i + 3]) { hist[(d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) | 0]++; sum++; }
+        for (n = 0; lo < 255 && (n += hist[lo]) < sum * .03;) lo++;
+        for (n = 0; hi > 0 && (n += hist[hi]) < sum * .12;) hi--;
+        if (hi - lo < 40) { lo = Math.max(0, lo - 30); hi = Math.min(255, hi + 30); }
+        var cell = Math.PI / (size * D) * .71, reach = w + c.height, sines = new Float32Array(reach * 2);
+        if (tone === 'dots') for (i = 0; i < reach * 2; i++) sines[i] = Math.sin((i - c.height) * cell);
+        for (i = 0; i < d.length; i += 4) {
+          if (!d[i + 3]) continue;
+          l = ((d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) - lo) / (hi - lo); l = l < 0 ? 0 : l > 1 ? 1 : l;
+          if (tone === 'dots') {
+            var px = i / 4 % w, py = i / 4 / w | 0; // sines is counted from -height
+            l = (l * 1.1 - .5 - .25 * (sines[px + py + c.height] + sines[px - py + c.height])) * 5 + .5; l = l < 0 ? 0 : l > 1 ? 1 : l;
+          } else l = l * l * (3 - 2 * l);
+          d[i] = k[0] + (p[0] - k[0]) * l; d[i + 1] = k[1] + (p[1] - k[1]) * l; d[i + 2] = k[2] + (p[2] - k[2]) * l;
+        }
+        x.putImageData(im, 0, 0);
+      }
+      grainOf(x, w, c.height);
     }
 
     /* ---- one scrap: cut, printed, turned and with its shadow, ready to paste ---- */
     function scrap(o) { // pts around 0,0; x, y; a: angle; torn(i); draw(ctx); tone; ink; paper; key
       var e = edge(o.pts, o.torn || function () { return false; }), b = box(e.out), m = Math.ceil(4 * D), co = Math.cos(o.a), si = Math.sin(o.a);
-      var flat_ = sheetOf(b.w + m * 2, b.h + m * 2), f = flat_.getContext('2d', { willReadFrequently: true });
-      f.translate(m - b.x, m - b.y); f.save(); line(f, e.inn); f.clip(); o.draw(f); f.restore();
-      print(flat_, o.tone || 'own', o.ink);
       function lay() { return e.out.map(function (p) { return [o.x + p[0] * co - p[1] * si, o.y + p[0] * si + p[1] * co]; }); }
       var world = lay(), wb = box(world), pad = Math.ceil(16 * D), rim = 3 * D; // no scrap is cut by the rim of the canvas
       o.x += Math.max(0, rim - wb.x) - Math.max(0, wb.x + wb.w - W + rim * 2); o.y += Math.max(0, rim - wb.y) - Math.max(0, wb.y + wb.h - H + rim * 2); world = lay(); wb = box(world);
-      var c = sheetOf(wb.w + pad * 2, wb.h + pad * 2), x = c.getContext('2d'), ox = Math.floor(wb.x) - pad, oy = Math.floor(wb.y) - pad, path = new Path2D();
+      var ox = Math.floor(wb.x) - pad, oy = Math.floor(wb.y) - pad, path = new Path2D(), size = R(2.6, 4.2), one_ = { c: null, x: ox, y: oy, path: path, key: o.key || null };
       world.forEach(function (p, i) { path[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); path.closePath();
-      x.translate(-ox, -oy); x.save();
-      x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = (o.high ? 11 : 6) * D; x.shadowOffsetX = 1.5 * D; x.shadowOffsetY = (o.high ? 4 : 2) * D;
-      x.fillStyle = o.paper || '#f3efe6'; x.fill(path); x.restore();
-      x.save(); x.translate(o.x, o.y); x.rotate(o.a); x.imageSmoothingQuality = 'high'; x.drawImage(flat_, b.x - m, b.y - m); x.restore();
-      scraps.push({ c: c, x: ox, y: oy, path: path, key: o.key || null });
+      one_.render = function () { // the slow part, left for just before it falls
+        var tone = o.tone || 'own', flat_ = sheetOf(b.w + m * 2, b.h + m * 2), f = flat_.getContext('2d', { willReadFrequently: tone !== 'own' });
+        f.translate(m - b.x, m - b.y); f.save(); line(f, e.inn); f.clip(); o.draw(f); f.restore();
+        print(flat_, tone, o.ink, size);
+        var c = sheetOf(wb.w + pad * 2, wb.h + pad * 2), x = c.getContext('2d'); x.translate(-ox, -oy); x.save();
+        x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = (o.high ? 11 : 6) * D; x.shadowOffsetX = 1.5 * D; x.shadowOffsetY = (o.high ? 4 : 2) * D;
+        x.fillStyle = o.paper || '#f3efe6'; x.fill(path); x.restore();
+        x.save(); x.translate(o.x, o.y); x.rotate(o.a); x.imageSmoothingQuality = 'high'; x.drawImage(flat_, b.x - m, b.y - m); x.restore();
+        one_.c = c; one_.render = null;
+      };
+      scraps.push(one_);
     }
 
     /* ---- kinds of scrap. Sizes in parts of S, places in parts of the sheet ---- */
@@ -284,17 +299,17 @@
     }
     function paste(calm) { // one after another, let fall on the sheet
       cancelAnimationFrame(raf);
-      if (calm) { scraps.forEach(function (s, i) { settle(i); }); done = true; look(); return; }
-      var t0 = 0, gap = Math.min(85, 1900 / scraps.length), drop = 210, next = 0; done = false;
+      if (calm) { scraps.forEach(function (s, i) { if (s.render) s.render(); settle(i); }); done = true; look(); return; }
+      var gap = Math.min(85, 1900 / scraps.length), drop = 210, next = 0, ready = 0, starts = []; done = false;
       raf = requestAnimationFrame(function f(now) {
-        if (!t0) t0 = now;
-        var t = now - t0; while (next < scraps.length && t >= next * gap + drop) settle(next++);
+        while (next < ready && now - starts[next] >= drop) settle(next++);
         g.clearRect(0, 0, W, H); g.drawImage(base, 0, 0);
-        for (var i = next; i < scraps.length && t > i * gap; i++) {
-          var s = scraps[i], q = Math.min(1, (t - i * gap) / drop), e = 1 - Math.pow(1 - q, 3), k = 1.28 - .28 * e;
+        for (var i = next; i < ready && now > starts[i]; i++) {
+          var s = scraps[i], q = Math.min(1, (now - starts[i]) / drop), e = 1 - Math.pow(1 - q, 3), k = 1.28 - .28 * e;
           g.save(); g.globalAlpha = Math.min(1, q * 2.5); g.translate(s.x + s.c.width / 2, s.y + s.c.height / 2); g.rotate((1 - e) * (i % 2 ? .12 : -.12));
           g.drawImage(s.c, -s.c.width * k / 2, -s.c.height * k / 2, s.c.width * k, s.c.height * k); g.restore();
         }
+        if (ready < scraps.length && ready < next + 4) { scraps[ready].render(); starts.push(ready ? Math.max(now, starts[ready - 1] + gap) : now); ready++; } // one a frame, never all at once
         if (next < scraps.length) raf = requestAnimationFrame(f); else { done = true; look(); }
       });
     }
