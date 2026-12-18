@@ -1,6 +1,6 @@
 /*
  * DataGEO · VertexZenit:DigitalNode
- * (c) 2026 José Antonio Vertedor-Romero · MIT licence (https://github.com/vertexzenit-digitalnode/vertexzenit-shaders)
+ * (c) 2026 José Antonio Vertedor-Romero · MIT licence (https://github.com/vertexzenit-digitalnode/unstable-forms)
  * Developers: José Antonio Vertedor-Romero, with Claude Code (Anthropic) as co-developer
  *
  * WebGL2 host for datageo.frag. In TouchDesigner the uniforms are driven by audio
