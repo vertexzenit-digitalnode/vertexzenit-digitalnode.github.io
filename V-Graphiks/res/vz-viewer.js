@@ -48,7 +48,7 @@
     paper = document.createElement('canvas'); paper.className = 'vg-paper'; paper.setAttribute('role', 'img'); frame.appendChild(paper);
     again = document.createElement('button'); again.type = 'button'; again.className = 'vg-again'; again.textContent = 'Shuffle'; again.addEventListener('click', function () { shuffle(); });
     $('.vg-arrows').parentNode.insertBefore(again, $('.vg-arrows'));
-    sheetOfChance = window.vzCollage(paper, cells.map(function (c) { return { key: data(c, 'key'), src: data(c, 'srcset').split(' ')[0], big: c.getAttribute('href'), words: (data(c, 'series') + ' ' + data(c, 'title')).split(/[^A-Za-zÀ-ÿ’]+/).filter(Boolean) }; }));
+    sheetOfChance = window.vzCollage(paper, cells.map(function (c) { return { key: data(c, 'key'), src: data(c, 'srcset').split(' ')[0], big: c.getAttribute('href'), words: (data(c, 'series') + ' ' + data(c, 'title')).split(/[^A-Za-zÀ-ÖØ-öø-ÿ’]+/).filter(Boolean) }; }));
     function under(e) { var r = paper.getBoundingClientRect(); return sheetOfChance.at(e.clientX - r.left, e.clientY - r.top); }
     paper.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') point(under(e)); });
     paper.addEventListener('pointerleave', function () { point(-1); });
