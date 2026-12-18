@@ -18,7 +18,7 @@
   <title>Works · VertexZenit:DigitalNode</title>
 
   <link href="./main.3f6952e4.css" rel="stylesheet">
-<link href="./assets/css/vz-site.css" rel="stylesheet">
+<link href="./assets/css/vz-site.css?v=2" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500&display=swap" rel="stylesheet">
@@ -108,7 +108,7 @@
     /* Once the solid runs, Works is one fixed screen and the nodes are the way in, with the index in a
        panel behind the "All works" button. Without JavaScript or canvas the index shows in full on the page */
     .vz-works:has(.is-live) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
-    .vz-works:has(.is-live) .vz-main { flex: 1 0 auto; width: 100%; max-width: 1600px; margin: 0 auto; padding: 64px 40px 16px;
+    .vz-works:has(.is-live) .vz-main { flex: 1 0 auto; width: 100%; max-width: 1800px; margin: 0 auto; padding: 64px 40px 16px;
                                        gap: 16px 24px; grid-template-columns: 200px minmax(0, 1fr) minmax(240px, 22vw);
                                        grid-template-rows: minmax(0, 1fr); grid-template-areas: "head stage preview"; }
 
@@ -120,7 +120,7 @@
                     font-family: "Roboto Mono", monospace; font-size: 14px; letter-spacing: 0; }
     .vz-list-open:hover, .vz-list-open:focus { background: rgba(255, 140, 240, 0.12); }
     .vz-list-open[hidden] { display: none; }
-    .vz-list { position: fixed; inset: 84px auto auto max(24px, calc(50vw - 776px)); width: 320px; max-width: none; height: fit-content;
+    .vz-list { position: fixed; inset: 84px auto auto max(24px, calc(50vw - 876px)); width: 320px; max-width: none; height: fit-content;
                max-height: calc(100vh - 100px); margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain;
                background: #0b0820; color: #e8ecff; border: 1px solid rgba(125, 139, 255, 0.45); border-radius: 0; }
     .vz-list::backdrop { background: rgba(2, 1, 8, 0.25); }
@@ -287,7 +287,7 @@
   });
 </script>
 <script type="text/javascript" src="./main.70a66962.js"></script>
-<script src="./assets/works/works.js?v=9" onerror="document.querySelector('.vz-stage').classList.remove('is-live', 'has-list'); document.querySelector('.vz-hint').hidden = document.querySelector('.vz-list-open').hidden = true;"></script>
+<script src="./assets/works/works.js?v=10" onerror="document.querySelector('.vz-stage').classList.remove('is-live', 'has-list'); document.querySelector('.vz-hint').hidden = document.querySelector('.vz-list-open').hidden = true;"></script>
 <script src="./assets/fx/fx.js?v=3"></script>
 </body>
 

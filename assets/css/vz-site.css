@@ -16,3 +16,11 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
 .navbar-inverse .navbar-nav > .active > a:focus {
   color: #e8ecff; background: transparent; font-weight: 700;
 }
+
+/* one left edge for the menu and for what each tab opens with */
+:root { --edge: max(50px, calc(50vw - 860px)); }
+@media (max-width: 991px) { :root { --edge: 38px; } }
+@media (min-width: 768px) {
+  .navbar-fixed-top > .container { width: auto; margin: 0; padding-left: calc(var(--edge) - 25px); }
+  .hero-full-container > .container { width: auto; margin: 0; padding-left: var(--edge); }
+}

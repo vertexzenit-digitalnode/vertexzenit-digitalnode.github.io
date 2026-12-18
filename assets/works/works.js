@@ -194,11 +194,39 @@
       }
       ctx.fillStyle = on ? '#ff8cf0' : 'rgba(232,236,255,' + alpha + ')';
       ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = on ? '#ff8cf0' : 'rgba(201,207,245,' + (alpha * 0.9) + ')';
-      var dx = p.x >= W / 2 || i === 0 ? 1 : -1;
-      ctx.textAlign = dx > 0 ? 'left' : 'right';
-      ctx.fillText(works[i].num, p.x + dx * (rad + 7), p.y - (i === 0 ? rad + 9 : 0));
     }
+    numbers(order, sel, fontPx);
+  }
+
+  /* the numbers never overlap: the selected one goes first, then from front to back; one without room
+     tries the other side of its node, and otherwise fades until there is room again */
+  var side = [], shown = [];
+  function numbers(order, sel, fontPx) {
+    var w = ctx.measureText('00').width, h = fontPx, taken = [], first = order.slice().reverse();
+    first.splice(first.indexOf(sel), 1); first.unshift(sel);
+    function spot(i, dx) {
+      var p = proj[i], t = (p.z + 1) / 2, rad = (i === sel ? 7 : 3.2 + 2.4 * t) * Math.max(1, W / 640);
+      var x = p.x + dx * (rad + 7), y = p.y - (i === 0 ? rad + 9 : 0);
+      return { x: x, y: y, l: (dx > 0 ? x : x - w) - 3, r: (dx > 0 ? x + w : x) + 3, t: y - h / 2 - 2, b: y + h / 2 + 2 };
+    }
+    function free(s, i) {
+      return s.l > -3 && s.r < W + 3 && taken.every(function (o) { return s.r < o.l || s.l > o.r || s.b < o.t || s.t > o.b; }) &&
+        proj.every(function (p, k) { return k === i || p.z < proj[i].z || p.x < s.l - 3 || p.x > s.r + 3 || p.y < s.t - 3 || p.y > s.b + 3; });
+    }
+    first.forEach(function (i) {
+      var p = proj[i], home = p.x >= W / 2 || i === 0 ? 1 : -1, dx = side[i] || home, s = spot(i, dx), ok = i === sel || free(s, i);
+      if (!ok) { var o = spot(i, -dx); if (free(o, i)) { dx = -dx; s = o; ok = true; } }
+      if (side[i] !== dx && shown[i] > 0.05) ok = false;                     // it fades out before it changes sides
+      else side[i] = dx;
+      if (!ok) s = spot(i, side[i]);
+      shown[i] = running && shown[i] !== undefined ? shown[i] + ((ok ? 1 : 0) - shown[i]) * 0.16 : ok ? 1 : 0;
+      if (ok) taken.push(s);
+      var alpha = i === sel ? 1 : (i === 0 ? 1 : 0.28 + 0.72 * (p.z + 1) / 2) * 0.9 * shown[i];
+      if (alpha < 0.02) return;
+      ctx.fillStyle = i === sel ? '#ff8cf0' : 'rgba(201,207,245,' + alpha + ')';
+      ctx.textAlign = side[i] > 0 ? 'left' : 'right';
+      ctx.fillText(works[i].num, s.x, s.y);
+    });
   }
 
   /* ---- motion ---- */

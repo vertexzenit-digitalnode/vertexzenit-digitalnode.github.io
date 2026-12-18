@@ -11,7 +11,7 @@
   <title>V-Graphiks · VertexZenit:DigitalNode</title>
 
   <link href="../main.3f6952e4.css" rel="stylesheet">
-<link href="../assets/css/vz-site.css" rel="stylesheet">
+<link href="../assets/css/vz-site.css?v=2" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500&display=swap" rel="stylesheet">
@@ -79,14 +79,14 @@
     .vg-view, .vg-pick, .vg-sheet { display: none; }
     .vg-js body.vz-vg { height: 100vh; height: 100dvh; display: flex; flex-direction: column; margin: 0; }
     .vg-js .vg-main { flex: 1 0 0; min-height: 300px; width: 100%; max-width: 1800px; margin: 0 auto; box-sizing: border-box;
-                      padding: 92px 50px 16px; display: grid; gap: 20px 56px; overflow: hidden;
+                      padding: 92px 40px 16px; display: grid; gap: 20px 56px; overflow: hidden;
                       grid-template: minmax(0, 1fr) / 270px minmax(0, 1fr); }
     .vg-js .footer-container { flex: none; }
     .vg-js .vg-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     .vg-js .vg-head { margin: 0; }
     .vg-js .vg-head p { display: none; }
     .vg-js .vg-head h1 { font-size: 50px; white-space: nowrap; }
-    .vg-js .vg-lede { font-size: 17px; margin: 12px 0 20px; }
+    .vg-js .vg-lede { font-size: 17px; margin: 12px 0 20px; text-wrap: pretty; }
     .vg-js .vg-menu { min-height: 0; overflow-y: auto; scrollbar-width: thin; border-top: 1px solid rgba(125, 139, 255, 0.3);
                       padding: 6px 4px 4px; margin: 0 -4px; }
     .vg-js .vg-row { display: grid; grid-template: auto 0fr / minmax(0, 1fr); gap: 0; padding: 0; border: 0;
@@ -129,8 +129,8 @@
     .vg-paper { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
     .is-collage .vg-paper { opacity: 1; visibility: visible; }
     .is-collage .vg-open { visibility: hidden; }
-    .vg-again { display: none; flex: none; margin-left: auto; min-height: 44px; padding: 0 16px; background: none; border: 1px solid #ff8cf0; color: #fff; font: 400 14px "Roboto Mono", monospace; letter-spacing: 0; cursor: pointer; }
-    .vg-again:hover { background: rgba(255, 140, 240, 0.14); }
+    .vg-again { display: none; flex: none; margin-left: auto; min-height: 44px; padding: 0 16px; background: none; border: 1px solid rgba(125, 139, 255, 0.45); color: #b7bde8; font: 400 14px "Roboto Mono", monospace; letter-spacing: 0; cursor: pointer; }
+    .vg-again:hover { color: #fff; border-color: #7d8bff; }
     .is-collage .vg-again { display: block; }
     .is-collage .vg-again + .vg-arrows { margin-left: 0; }
 
@@ -147,7 +147,7 @@
     .vg-sheet-top button { min-height: 44px; padding: 0 4px; background: none; border: 0; color: #b7bde8; font: 400 14px "Roboto Mono", monospace; letter-spacing: 0; cursor: pointer; }
     .vg-js .vg-sheet .vg-s { min-height: 44px; }
 
-    @media (max-width: 991px) { .vg-js .vg-main { grid-template-columns: 230px minmax(0, 1fr); gap: 20px 32px; padding-inline: 32px; } .vg-js .vg-head h1 { font-size: 42px; } }
+    @media (max-width: 991px) { .vg-js .vg-main { grid-template-columns: 230px minmax(0, 1fr); gap: 20px 32px; padding-inline: 28px; } .vg-js .vg-head h1 { font-size: 42px; } }
     @media (min-width: 768px) and (orientation: portrait) { .vg-frame { align-items: flex-start; } }
     @media (min-width: 768px) and (max-height: 620px) { .vg-js .vg-lede { display: none; } .vg-js .vg-head { margin-bottom: 14px; } .vg-js .vg-head h1 { font-size: 36px; } .vg-s { min-height: 30px; } }
     @media (max-width: 767px) {
